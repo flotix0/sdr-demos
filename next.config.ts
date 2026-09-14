@@ -1,0 +1,19 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "standalone",
+  async rewrites() {
+    return [
+      { source: "/demo", destination: "/" },
+      { source: "/demo/bakery", destination: "/bakery" },
+      { source: "/demo/florist", destination: "/florist" },
+      { source: "/demo/service", destination: "/service" },
+      { source: "/demo/bakery/:path*", destination: "/bakery/:path*" },
+      { source: "/demo/florist/:path*", destination: "/florist/:path*" },
+      { source: "/demo/service/:path*", destination: "/service/:path*" },
+      { source: "/api/demo/leads", destination: "/api/leads" },
+    ];
+  },
+};
+
+export default nextConfig;
