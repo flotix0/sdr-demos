@@ -12,6 +12,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
+    "hotspot": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/hotspot.ps1",
+    "demo": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/demo.ps1",
+    "tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tunnel.ps1",
     "lint": "eslint"
   },
   "dependencies": {

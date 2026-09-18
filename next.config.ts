@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       { source: "/demo/bakery/:path*", destination: "/bakery/:path*" },
       { source: "/demo/florist/:path*", destination: "/florist/:path*" },
       { source: "/demo/service/:path*", destination: "/service/:path*" },
+      { source: "/demo/beauty", destination: "/beauty" },
+      { source: "/demo/barber", destination: "/barber" },
+      { source: "/demo/beauty/:path*", destination: "/beauty/:path*" },
+      { source: "/demo/barber/:path*", destination: "/barber/:path*" },
       { source: "/api/demo/leads", destination: "/api/leads" },
     ];
   },

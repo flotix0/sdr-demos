@@ -1,16 +1,20 @@
-import { DemoLeadsAdmin } from "@/components/demo/demo-leads-admin";
-import { DemoPanel, DemoShell } from "@/components/demo/demo-shell";
+import { DemoStudioAdmin } from "@/components/demo/demo-studio-admin";
+import { FloristFrame } from "@/components/demo/florist-frame";
 
 export default function FloristAdminPage() {
   return (
-    <DemoShell brand="florist">
-      <DemoPanel>
-        <DemoLeadsAdmin
-          brand="florist"
-          title="Заявки на букеты"
-          emptyText="Пока пусто. Оформите заказ на витрине — заявка появится здесь."
-        />
-      </DemoPanel>
-    </DemoShell>
+    <FloristFrame padded>
+      <DemoStudioAdmin
+        brand="florist"
+        leadsTitle="Заявки на букеты"
+        emptyText="Оформите заказ в зале с телефона — карточка появится здесь. Потом можно собрать или отдать."
+        catalogNoun="Букеты"
+        statusLabels={{
+          new: "Новая",
+          in_progress: "Собираем",
+          done: "Отдали",
+        }}
+      />
+    </FloristFrame>
   );
 }

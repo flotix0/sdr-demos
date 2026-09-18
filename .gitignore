@@ -33,3 +33,4 @@ Thumbs.db
 *.pem
 *.key
 *.crt
+tmp-screens/

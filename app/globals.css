@@ -51,7 +51,7 @@
 
 :root {
   /* sRGB: oklch не понимает Safari iOS 12 */
-  --background: #6EE8F0;
+  --background: #f3eee6;
   --foreground: #252525;
   --card: #ffffff;
   --card-foreground: #252525;
@@ -170,9 +170,7 @@
   }
   html {
     @apply font-sans;
-    background-image: url("/bg-sweets.svg");
-    background-repeat: repeat;
-    background-size: 160px 160px;
+    background-image: none;
   }
   body {
     @apply flex min-h-screen min-h-dvh flex-col text-foreground;
@@ -188,6 +186,128 @@
     background-color: transparent;
   }
 }
+
+.theme-hub {
+  --background: #f6f1e8;
+  --foreground: #1f1a14;
+  --card: #fffdf8;
+  --accent: #0f766e;
+  --accent-foreground: #ffffff;
+  --font-heading: var(--font-bakery-face), ui-serif, Georgia, serif;
+  background:
+    radial-gradient(900px 420px at 0% -10%, #ffe8c7 0%, transparent 55%),
+    #f6f1e8;
+}
+
+.theme-bakery {
+  --background: #efe4d0;
+  --foreground: #2a1810;
+  --card: #f7f0e3;
+  --accent: #7a2e12;
+  --accent-foreground: #fff6ea;
+  --font-heading: var(--font-bakery-face), ui-serif, Georgia, serif;
+  background-color: #efe4d0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 31px,
+    rgb(42 24 16 / 4%) 32px
+  );
+}
+
+.theme-florist {
+  --background: #0e0c0b;
+  --foreground: #f3ebe3;
+  --card: #171412;
+  --muted: #1c1816;
+  --accent: #c4a574;
+  --accent-foreground: #0e0c0b;
+  --border: rgb(243 235 227 / 12%);
+  --input: rgb(243 235 227 / 16%);
+  --font-heading: var(--font-florist-face), ui-serif, Georgia, serif;
+  background: #0e0c0b;
+}
+
+.theme-service {
+  --background: #12151a;
+  --foreground: #f4f1ea;
+  --card: #1b2028;
+  --muted: #232a34;
+  --accent: #e8b86d;
+  --accent-foreground: #1a140c;
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 16%);
+  --font-heading: var(--font-service-face), ui-sans-serif, system-ui, sans-serif;
+  background:
+    radial-gradient(800px 400px at 100% 0%, #2a2418 0%, transparent 46%),
+    #12151a;
+}
+
+.theme-barber {
+  --background: #161412;
+  --foreground: #f0ebe3;
+  --card: #1f1c19;
+  --muted: #241f1b;
+  --accent: #c4452c;
+  --accent-foreground: #fff7f2;
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 16%);
+  --font-heading: var(--font-barber-face), ui-sans-serif, system-ui, sans-serif;
+  background: #161412;
+}
+
+.theme-beauty {
+  --background: #f4ece6;
+  --foreground: #3a2724;
+  --card: #fffaf6;
+  --muted: #efe4dc;
+  --accent: #b76e79;
+  --accent-foreground: #fffaf6;
+  --border: rgb(58 39 36 / 12%);
+  --input: rgb(58 39 36 / 16%);
+  --font-heading: var(--font-beauty-face), ui-serif, Georgia, serif;
+  background: #f4ece6;
+}
+
+.theme-bakery .font-heading,
+.theme-hub .font-heading {
+  font-family: var(--font-bakery-face), ui-serif, Georgia, serif;
+}
+
+.theme-florist .font-heading {
+  font-family: var(--font-florist-face), ui-serif, Georgia, serif;
+}
+
+.theme-service .font-heading {
+  font-family: var(--font-service-face), ui-sans-serif, system-ui, sans-serif;
+}
+
+.theme-beauty .font-heading {
+  font-family: var(--font-beauty-face), ui-serif, Georgia, serif;
+}
+
+.theme-barber .font-heading {
+  font-family: var(--font-barber-face), ui-sans-serif, system-ui, sans-serif;
+}
+
+.theme-florist input,
+.theme-florist textarea,
+.theme-florist button[data-slot] {
+  color: var(--foreground);
+}
+
+.theme-service input,
+.theme-service textarea,
+.theme-service button[data-slot] {
+  color: var(--foreground);
+}
+
+.theme-barber input,
+.theme-barber textarea,
+.theme-barber button[data-slot] {
+  color: var(--foreground);
+}
+
 
 /*
   iOS 12 / Safari < 14.1: gap во flex не работает.

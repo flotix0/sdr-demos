@@ -1,0 +1,85 @@
+# Деплой демок на тот же VPS, где живут «Сладости».
+# Нужные GitHub Secrets в этом репозитории: VPS_HOST, VPS_USER, VPS_SSH_KEY.
+# Секретов приложения нет: базы и внешних сервисов демки не используют.
+# «Сладости» занимают порт 3000, поэтому демки слушают 3001.
+
+name: Deploy demos to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Prepare standalone bundle
+        run: |
+          set -euo pipefail
+          if [ ! -f .next/standalone/server.js ]; then
+            echo "Не найден .next/standalone/server.js — проверь output: standalone в next.config.ts"
+            find .next -name server.js -print || true
+            exit 1
+          fi
+          cp -a public .next/standalone/public
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+
+      - name: Stop PM2 on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 2m
+          script: pm2 stop sdr-demos || true
+
+      - name: Deploy standalone to VPS via rsync
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          # Один путь: action склеивает GITHUB_WORKSPACE + path в одну строку.
+          switches: -az --delete --no-perms --no-owner --no-group
+          path: .next/standalone/
+          remote_path: /root/sdr-demos/
+          remote_host: ${{ secrets.VPS_HOST }}
+          remote_user: ${{ secrets.VPS_USER }}
+          remote_key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Start app with PM2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 3m
+          script: |
+            set -e
+            cd /root/sdr-demos
+            if [ ! -f server.js ]; then
+              echo "После rsync нет server.js в /root/sdr-demos"
+              ls -la
+              exit 1
+            fi
+            export NODE_ENV=production
+            export PORT=3001
+            export HOSTNAME=127.0.0.1
+            pm2 delete sdr-demos || true
+            pm2 start server.js --name sdr-demos --update-env
+            pm2 save
+            pm2 status sdr-demos

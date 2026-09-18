@@ -8,7 +8,7 @@ export default function ServiceAdminPage() {
         <DemoLeadsAdmin
           brand="service"
           title="Записи в сервис"
-          emptyText="Пока пусто. Запишитесь на витрине — заявка появится здесь."
+          emptyText="Запишитесь на витрине с телефона — слот появится здесь за пару секунд."
         />
       </DemoPanel>
     </DemoShell>

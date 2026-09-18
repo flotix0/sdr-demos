@@ -1,57 +1,88 @@
 import Link from "next/link";
 
-import { DemoPanel, DemoShell } from "@/components/demo/demo-shell";
+import { DemoImage, DemoShell } from "@/components/demo/demo-shell";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const DEMOS = [
   {
-    href: "/bakery",
-    title: "Пекарня / торты",
-    text: "Для «Дела в тесте», Левиной, Ольги. Каталог → заявка → админка.",
+    href: "/florist",
+    title: "Алый сезон",
+    kind: "Цветы",
+    text: "Lookbook букетов, карточка с составом, заявка и кабинет: собрали / отдали.",
+    image: "/demo/florist/hero.jpg",
   },
   {
-    href: "/florist",
-    title: "Цветы",
-    text: "Для «Аленького цветочка» и декора. Букеты и WhatsApp.",
+    href: "/beauty",
+    title: "Пудра",
+    kind: "Салон",
+    text: "Услуги с длительностью, слот к мастеру, журнал записи в кабинете.",
+    image: "/demo/beauty/hero.jpg",
+  },
+  {
+    href: "/barber",
+    title: "Стриж",
+    kind: "Барбершоп",
+    text: "Прайс, карточка стрижки, окно в кресло. Мастер видит запись сразу.",
+    image: "/demo/barber/hero.jpg",
+  },
+  {
+    href: "/bakery",
+    title: "Тёплое тесто",
+    kind: "Пекарня",
+    text: "Меню, записка с весом и датой, кабинет повара.",
+    image: "/demo/bakery/hero.jpg",
   },
   {
     href: "/service",
-    title: "Запись в сервис",
-    text: "Для Екбсервис66, Авто-блок, барбера. Услуги и слот.",
+    title: "Бокс 66",
+    kind: "Автосервис",
+    text: "Слоты записи, работы с фото, заявки мастеру сразу.",
+    image: "/demo/service/hero.jpg",
   },
 ];
 
 export default function DemoHubPage() {
   return (
     <DemoShell brand="hub">
-      <DemoPanel>
-        <h1 className="font-heading text-3xl font-semibold md:text-4xl">
-          Три прототипа для встречи
+      <section className="max-w-3xl pb-4">
+        <p className="text-sm tracking-wide text-accent">Пять живых прототипов</p>
+        <h1 className="font-heading mt-3 text-4xl font-semibold leading-tight md:text-6xl">
+          Сайт, который принимает заказ, а не визитку в интернете
         </h1>
-        <p className="mt-3 max-w-xl text-secondary/70">
-          Откройте нужный сайт на телефоне клиента. Заявки живут в памяти
-          этого сервера: на ноуте в «Админке» тот же заказ появится сразу.
+        <p className="mt-4 max-w-xl text-lg text-foreground/70">
+          С завтрашнего обхода: цветы, салон, барбершоп. Откройте на телефоне.
+          Заявка появится в кабинете на ноуте.
         </p>
-      </DemoPanel>
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      </section>
+      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {DEMOS.map((demo) => (
-          <Card key={demo.href}>
-            <CardContent className="space-y-3 pt-6">
-              <h2 className="font-heading text-xl font-semibold">{demo.title}</h2>
-              <p className="text-sm text-secondary/70">{demo.text}</p>
-              <Link
-                href={demo.href}
+          <Link
+            key={demo.href}
+            href={demo.href}
+            className="group overflow-hidden rounded-[1.75rem] border border-foreground/10 bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+          >
+            <div className="relative h-52">
+              <DemoImage src={demo.image} alt={demo.title} />
+              <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-xs text-white">
+                {demo.kind}
+              </span>
+            </div>
+            <div className="space-y-3 p-5">
+              <h2 className="font-heading text-2xl font-semibold">{demo.title}</h2>
+              <p className="text-sm leading-relaxed text-foreground/65">
+                {demo.text}
+              </p>
+              <span
                 className={cn(
-                  buttonVariants(),
-                  "bg-accent text-white hover:bg-accent/90"
+                  buttonVariants({ size: "lg" }),
+                  "h-10 rounded-full bg-accent px-4 text-accent-foreground group-hover:bg-accent/90"
                 )}
               >
-                Открыть
-              </Link>
-            </CardContent>
-          </Card>
+                Открыть сайт
+              </span>
+            </div>
+          </Link>
         ))}
       </div>
     </DemoShell>
