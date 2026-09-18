@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { whatsappHref } from "@/lib/demo/config";
 import { cn } from "@/lib/utils";
 
 type ExtraField =
@@ -28,7 +27,7 @@ export function DemoOrderForm({
   brand,
   productTitle,
   defaultSummary,
-  cta = "Оставить заявку в WhatsApp",
+  cta = "Оставить заявку",
   extras = [],
   look = "pill",
   commentPlaceholder = "Дата, адрес, надпись на торте",
@@ -86,12 +85,9 @@ export function DemoOrderForm({
       }
 
       toast.success("Заявка уже в кабинете");
-      window.open(
-        whatsappHref(
-          `Здравствуйте! ${name.trim()}, заказ: ${summary}. Телефон: ${phone.trim()}`
-        ),
-        "_blank"
-      );
+      setName("");
+      setPhone("");
+      setComment("");
     } catch {
       toast.error("Не удалось сохранить заявку");
     } finally {
@@ -193,8 +189,8 @@ export function DemoOrderForm({
         {pending ? "Отправляем…" : cta}
       </Button>
       <p className="text-xs leading-relaxed text-foreground/50">
-        Заявка сразу появится в кабинете. WhatsApp откроется, чтобы подтвердить
-        детали.
+        Заявка сразу появится в кабинете — с датой, весом и телефоном. Ничего не
+        потеряется, даже если мессенджер лежит.
       </p>
     </form>
   );

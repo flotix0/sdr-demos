@@ -112,7 +112,7 @@ export const bakeryProducts: DemoCatalogItem[] = [
     id: "kids",
     title: "Детский торт",
     price: 3100,
-    blurb: "Фигурки из шоколада, фото по эскизу в WhatsApp.",
+    blurb: "Фигурки из шоколада, эскиз согласуем до выпечки.",
     detail:
       "Без мастики на вкус. Декор съедобный. Эскиз подтверждаем до выпечки.",
     image: "/demo/bakery/kids.jpg",

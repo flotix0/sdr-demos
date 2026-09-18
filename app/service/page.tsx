@@ -19,7 +19,6 @@ import {
   SERVICE_SLOTS,
   serviceItems,
 } from "@/lib/demo/catalog";
-import { whatsappHref } from "@/lib/demo/config";
 import { cn } from "@/lib/utils";
 
 export default function ServiceDemoPage() {
@@ -58,10 +57,9 @@ export default function ServiceDemoPage() {
         return;
       }
       toast.success("Запись в кабинете мастера");
-      window.open(
-        whatsappHref(`Запись: ${name.trim()}, ${phone.trim()}, ${summary}`),
-        "_blank"
-      );
+      setName("");
+      setPhone("");
+      setComment("");
     } finally {
       setPending(false);
     }
@@ -189,7 +187,7 @@ export default function ServiceDemoPage() {
               size="lg"
               className="h-12 w-full rounded-full bg-accent text-base text-accent-foreground hover:bg-accent/90"
             >
-              {pending ? "Отправляем…" : "Записаться и открыть WhatsApp"}
+              {pending ? "Отправляем…" : "Записаться"}
             </Button>
           </div>
         </form>
