@@ -1,6 +1,7 @@
 import {
   barberProducts,
   bakeryProducts,
+  maminProducts,
   beautyProducts,
   floristProducts,
   serviceItems,
@@ -10,6 +11,7 @@ import {
 const SEEDS: Record<string, DemoCatalogItem[]> = {
   florist: floristProducts,
   bakery: bakeryProducts,
+  mamin: maminProducts,
   beauty: beautyProducts,
   barber: barberProducts,
   service: serviceItems.map((item) => ({

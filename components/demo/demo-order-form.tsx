@@ -189,7 +189,7 @@ export function DemoOrderForm({
         {pending ? "Отправляем…" : cta}
       </Button>
       <p className="text-xs leading-relaxed text-foreground/50">
-        Заявка сразу появится в кабинете — с датой, весом и телефоном. Ничего не
+        Заявка сразу появится в кабинете: дата, вес и телефон. Ничего не
         потеряется, даже если мессенджер лежит.
       </p>
     </form>

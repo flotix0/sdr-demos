@@ -367,8 +367,78 @@ export function findFloristProduct(id: string) {
   return floristProducts.find((item) => item.id === id);
 }
 
+export const maminProducts: DemoCatalogItem[] = [
+  {
+    id: "kids",
+    title: "Детский торт",
+    price: 1700,
+    blurb: "Герой по вашей картинке, ягоды и надпись.",
+    detail:
+      "Печём по вашей картинке, имя напишем на торте. От 1700 ₽ за кг, декор согласуем отдельно.",
+    image: "/demo/mamin/cake-1.jpg",
+    badge: "Для праздника",
+    category: "Детские",
+    available: true,
+  },
+  {
+    id: "party",
+    title: "Праздничный торт",
+    price: 1700,
+    blurb: "Шоколад, ягода, цифра. На день рождения.",
+    detail:
+      "Вес считаем 150-200 г на человека. Начинку выберите в заявке или напишите любимый вкус.",
+    image: "/demo/mamin/cake-2.jpg",
+    category: "Праздник",
+    available: true,
+  },
+  {
+    id: "wedding",
+    title: "Свадебный торт",
+    price: 1700,
+    blurb: "Ярусы, живые цветы, топпер по вашим буквам.",
+    detail:
+      "Ярусы, цветы и топпер. Эскиз и дату оставляете в заявке, бронь 1000 ₽ держит день.",
+    image: "/demo/mamin/cake-3.jpg",
+    category: "Свадьба",
+    available: true,
+  },
+  {
+    id: "birthday",
+    title: "Торт на день рождения",
+    price: 1700,
+    blurb: "Крем, ягоды, надпись «С днём рождения».",
+    detail:
+      "Крем, ягоды и надпись. Самовывоз: Горный Щит, Будённого 1М, или Солнечный, Лучистая 2.",
+    image: "/demo/mamin/cake-4.jpg",
+    category: "Праздник",
+    available: true,
+  },
+  {
+    id: "corporate",
+    title: "Корпоративный торт",
+    price: 1700,
+    blurb: "Надпись и ягоды под повод компании.",
+    detail:
+      "Надпись под повод компании. Дата, вес и адрес подъезда собираются в одной заявке.",
+    image: "/demo/mamin/cake-5.jpg",
+    category: "Корпоратив",
+    available: true,
+  },
+];
+
 export function findBakeryProduct(id: string) {
   return bakeryProducts.find((item) => item.id === id);
+}
+
+export function findMaminProduct(id: string) {
+  return maminProducts.find((item) => item.id === id);
+}
+
+export function formatOfferPrice(price: number) {
+  if (price <= 0) {
+    return "цену уточним";
+  }
+  return `от ${price.toLocaleString("ru-RU")} ₽`;
 }
 
 export function findServiceItem(id: string) {

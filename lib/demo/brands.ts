@@ -1,4 +1,11 @@
-export type DemoBrand = "hub" | "florist" | "bakery" | "service" | "beauty" | "barber";
+export type DemoBrand =
+  | "hub"
+  | "florist"
+  | "bakery"
+  | "service"
+  | "beauty"
+  | "barber"
+  | "mamin";
 
 export type BrandMeta = {
   title: string;
@@ -84,5 +91,17 @@ export const BRANDS: Record<DemoBrand, BrandMeta> = {
     hours: "Ежедневно, 10:00–20:00",
     waGreeting: "Здравствуйте! Хочу записаться в «Стриж».",
     theme: "theme-barber",
+  },
+  mamin: {
+    title: "Мамин торт",
+    short: "Мамин торт",
+    home: "/mamin",
+    admin: "/mamin/admin",
+    mark: "МТ",
+    city: "Екатеринбург",
+    address: "Горный Щит, ул. Будённого, 1М · Солнечный, ул. Лучистая, 2",
+    hours: "Самовывоз 9:00-17:00. Доставка до 21:00. Заказ за 3-5 дней",
+    waGreeting: "",
+    theme: "theme-bakery",
   },
 };

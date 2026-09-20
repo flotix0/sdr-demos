@@ -6,7 +6,14 @@ import {
   patchDemoLeadStatus,
 } from "@/lib/demo/leads-store";
 
-const BRANDS = new Set(["florist", "bakery", "service", "beauty", "barber"]);
+const BRANDS = new Set([
+  "florist",
+  "bakery",
+  "service",
+  "beauty",
+  "barber",
+  "mamin",
+]);
 
 export async function GET(request: Request) {
   const brand = new URL(request.url).searchParams.get("brand") ?? "";

@@ -1,0 +1,95 @@
+import Link from "next/link";
+
+import { BRANDS } from "@/lib/demo/brands";
+import { formatDemoPhone } from "@/lib/demo/config";
+import { cn } from "@/lib/utils";
+
+const meta = BRANDS.mamin;
+const PHONE_DIGITS = "79530092534";
+const MAX_HREF =
+  "https://max.ru/u/f9LHodD0cOKNIH6Fcl8GKVPuBx4pyDydJ8D9h45fcKzM_UvWXjioBYNZ71A";
+
+export function MaminFrame({
+  children,
+  padded = false,
+}: {
+  children: React.ReactNode;
+  padded?: boolean;
+}) {
+  const phone = formatDemoPhone(PHONE_DIGITS);
+
+  return (
+    <div className="theme-bakery flex min-h-screen min-h-dvh flex-1 flex-col bg-background text-foreground">
+      <header className="border-b-2 border-foreground/80">
+        <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 py-4 md:px-6 md:py-5">
+          <Link href="/mamin" className="flex min-w-0 items-center gap-3">
+            <img
+              src="/demo/mamin/logo.jpg"
+              alt="Мамин торт"
+              className="size-12 rounded-full border border-foreground/15 bg-white object-cover md:size-14"
+            />
+            <span className="min-w-0">
+              <span className="block text-[10px] tracking-[0.35em] uppercase">
+                кондитерская · Екатеринбург
+              </span>
+              <span className="font-heading block text-[1.45rem] leading-none md:text-4xl">
+                {meta.short}
+              </span>
+            </span>
+          </Link>
+          <nav className="flex shrink-0 items-center gap-4 pb-1 text-sm md:gap-6">
+            <a
+              href="/mamin#order"
+              className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
+            >
+              Как заказать
+            </a>
+            <a
+              href="/mamin#menu"
+              className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
+            >
+              Меню
+            </a>
+            <a
+              href={MAX_HREF}
+              target="_blank"
+              rel="noreferrer"
+              className="border-2 border-foreground bg-accent px-2.5 py-1.5 text-xs tracking-wide text-accent-foreground uppercase"
+            >
+              <span className="hidden md:inline">{phone}</span>
+              <span className="md:hidden">MAX</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main
+        className={cn(
+          "flex-1",
+          padded && "mx-auto w-full max-w-3xl px-4 py-10 md:px-6"
+        )}
+      >
+        {children}
+      </main>
+      <footer className="border-t-2 border-foreground/80 px-4 py-8 text-sm md:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-heading text-2xl">{meta.title}</p>
+            <p className="mt-1 text-foreground/70">{meta.address}</p>
+            <p className="text-foreground/70">{meta.hours}</p>
+          </div>
+          <div className="flex flex-col gap-1 md:items-end">
+            <a
+              href={MAX_HREF}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4"
+            >
+              {phone}
+            </a>
+            <p className="text-xs text-foreground/45">MAX, Telegram или звонок</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
