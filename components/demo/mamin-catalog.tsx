@@ -25,7 +25,7 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
 
   return (
     <section id="menu" className="scroll-mt-8">
-      <div className="flex flex-wrap gap-2 border-y border-foreground/20 py-3">
+      <div className="flex flex-wrap justify-center gap-2 border-y border-foreground/20 py-4">
         {categories.map((category) => {
           const selected = category === active;
           return (
@@ -34,7 +34,7 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
               type="button"
               onClick={() => setActive(category)}
               className={cn(
-                "border-2 border-foreground px-3 py-1.5 text-sm",
+                "border-2 border-foreground px-4 py-2 text-sm md:px-5 md:text-base",
                 selected
                   ? "bg-foreground text-background"
                   : "bg-background hover:bg-foreground/5"

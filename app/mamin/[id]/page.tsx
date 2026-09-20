@@ -17,31 +17,36 @@ export default async function MaminProductPage({
   }
 
   return (
-    <MaminFrame>
-      <div className="mx-auto w-full max-w-[92rem] px-4 py-8 md:px-8 md:py-12">
+    <MaminFrame showFooter={false}>
+      <div className="mx-auto flex w-full max-w-[92rem] flex-1 flex-col px-4 py-3 md:px-8">
         <Link
           href="/mamin#menu"
-          className="text-sm underline decoration-foreground/30 underline-offset-4"
+          className="w-fit text-sm underline decoration-foreground/30 underline-offset-4"
         >
           к меню
         </Link>
-        <article className="mt-6 grid overflow-hidden border-2 border-foreground bg-card lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,560px)]">
-          <div className="relative min-h-80 w-full lg:min-h-[720px]">
+        <article className="mt-3 grid min-h-0 flex-1 overflow-hidden border-2 border-foreground bg-card lg:grid-cols-[minmax(0,1fr)_minmax(360px,480px)]">
+          <div className="relative hidden min-h-0 lg:block">
             <div className="absolute inset-0">
               <DemoImage src={item.image} alt={item.title} />
             </div>
           </div>
-          <div className="border-t-2 border-foreground px-5 py-8 lg:border-t-0 lg:border-l-2 lg:px-8 lg:py-10">
+          <div className="flex min-h-0 flex-col overflow-auto border-foreground px-4 py-4 lg:border-l-2 lg:px-5 lg:py-5">
+            <div className="relative mb-3 aspect-[4/5] w-full overflow-hidden border border-foreground/15 lg:hidden">
+              <DemoImage src={item.image} alt={item.title} />
+            </div>
             <p className="text-[10px] tracking-[0.3em] uppercase">
               заявка · мамин торт
             </p>
-            <h1 className="font-heading mt-1 text-4xl md:text-5xl">{item.title}</h1>
-            <p className="mt-4 text-sm leading-relaxed text-foreground/75">
+            <h1 className="font-heading mt-1 text-3xl leading-none md:text-4xl">
+              {item.title}
+            </h1>
+            <p className="mt-2 text-sm leading-snug text-foreground/75">
               {item.detail}
             </p>
-            <p className="mt-4 font-heading text-2xl">от 1 700 до 2 500 ₽/кг</p>
-            <div className="mt-8">
-              <MaminOrderForm productTitle={item.title} />
+            <p className="mt-2 font-heading text-xl">от 1 700 до 2 500 ₽/кг</p>
+            <div className="mt-4">
+              <MaminOrderForm productTitle={item.title} compact />
             </div>
           </div>
         </article>

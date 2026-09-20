@@ -19,13 +19,15 @@ function ChipRow({
   value,
   options,
   onChange,
+  compact = false,
 }: {
   value: string;
   options: string[];
   onChange: (value: string) => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5">
       {options.map((option) => {
         const active = value === option;
         return (
@@ -34,7 +36,8 @@ function ChipRow({
             type="button"
             onClick={() => onChange(option)}
             className={cn(
-              "border-2 border-foreground px-3 py-1.5 text-sm",
+              "border-2 border-foreground",
+              compact ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm",
               active
                 ? "bg-foreground text-background"
                 : "bg-background hover:bg-foreground/5"
@@ -70,9 +73,11 @@ async function compressReference(file: File) {
 export function MaminOrderForm({
   productTitle,
   cakeOptions = [],
+  compact = false,
 }: {
   productTitle?: string;
   cakeOptions?: string[];
+  compact?: boolean;
 }) {
   const showCakePicker = !productTitle && cakeOptions.length > 0;
   const [cake, setCake] = useState(productTitle ?? cakeOptions[0] ?? "Торт на заказ");
@@ -183,7 +188,7 @@ export function MaminOrderForm({
   }
 
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form className={compact ? "space-y-2.5" : "space-y-4"} onSubmit={submit}>
       {showCakePicker ? (
         <div className="space-y-2">
           <Label>Какой торт</Label>
@@ -191,6 +196,7 @@ export function MaminOrderForm({
             value={cake}
             options={[...cakeOptions, MAMIN_OWN_CAKE]}
             onChange={setCake}
+            compact={compact}
           />
           {needsCustomCake ? (
             <Input
@@ -201,23 +207,44 @@ export function MaminOrderForm({
           ) : null}
         </div>
       ) : null}
-      <div className="space-y-2">
-        <Label htmlFor="mamin-date">Дата торжества</Label>
-        <Input
-          id="mamin-date"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-        />
+      <div className={compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-2"}>
+        <div className="space-y-1">
+          <Label htmlFor="mamin-date">Дата торжества</Label>
+          <Input
+            id="mamin-date"
+            type="date"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="mamin-inscription">Надпись на торте</Label>
+          <Input
+            id="mamin-inscription"
+            value={inscription}
+            onChange={(event) => setInscription(event.target.value)}
+            placeholder="Если не нужна, оставьте пустым"
+          />
+        </div>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Вес</Label>
-        <ChipRow value={weight} options={MAMIN_WEIGHTS} onChange={setWeight} />
-        <p className="text-xs text-foreground/50">Считаем 150-200 г на человека.</p>
+        <ChipRow
+          value={weight}
+          options={MAMIN_WEIGHTS}
+          onChange={setWeight}
+          compact={compact}
+        />
+        <p className="text-xs text-foreground/50">150-200 г на человека.</p>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Начинка</Label>
-        <ChipRow value={filling} options={MAMIN_FILLINGS} onChange={setFilling} />
+        <ChipRow
+          value={filling}
+          options={MAMIN_FILLINGS}
+          onChange={setFilling}
+          compact={compact}
+        />
         {needsCustomFilling ? (
           <Input
             value={customFilling}
@@ -226,7 +253,7 @@ export function MaminOrderForm({
           />
         ) : null}
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="mamin-ref">Картинка оформления</Label>
         <input
           id="mamin-ref"
@@ -236,11 +263,14 @@ export function MaminOrderForm({
           onChange={(event) => void onPickReference(event)}
         />
         {reference ? (
-          <div className="space-y-2">
+          <div className="flex items-center gap-3">
             <img
               src={reference}
               alt="Референс оформления"
-              className="h-40 w-full border-2 border-foreground object-cover"
+              className={cn(
+                "border-2 border-foreground object-cover",
+                compact ? "h-16 w-16" : "h-40 w-full"
+              )}
             />
             <button
               type="button"
@@ -253,24 +283,23 @@ export function MaminOrderForm({
         ) : (
           <label
             htmlFor="mamin-ref"
-            className="block cursor-pointer border-2 border-dashed border-foreground px-4 py-6 text-center text-sm text-foreground/70 hover:bg-foreground/5"
+            className={cn(
+              "block cursor-pointer border-2 border-dashed border-foreground text-center text-sm text-foreground/70 hover:bg-foreground/5",
+              compact ? "px-3 py-2.5" : "px-4 py-6"
+            )}
           >
-            Нажмите, чтобы приложить фото или эскиз
+            Приложить фото или эскиз
           </label>
         )}
       </div>
-      <div className="space-y-1">
-        <Label htmlFor="mamin-inscription">Надпись на торте</Label>
-        <Input
-          id="mamin-inscription"
-          value={inscription}
-          onChange={(event) => setInscription(event.target.value)}
-          placeholder="Если не нужна, оставьте пустым"
-        />
-      </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Как получить</Label>
-        <ChipRow value={pickup} options={MAMIN_PICKUP} onChange={setPickup} />
+        <ChipRow
+          value={pickup}
+          options={MAMIN_PICKUP}
+          onChange={setPickup}
+          compact={compact}
+        />
       </div>
       {needsAddress ? (
         <div className="space-y-1">
@@ -280,38 +309,43 @@ export function MaminOrderForm({
             value={address}
             onChange={(event) => setAddress(event.target.value)}
             placeholder="Улица, дом, подъезд, этаж, квартира, удобное время"
+            className={compact ? "min-h-16" : undefined}
           />
         </div>
       ) : null}
-      <div className="space-y-1">
-        <Label htmlFor="mamin-name">Имя</Label>
-        <Input
-          id="mamin-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Как к вам обращаться"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="mamin-phone">Телефон</Label>
-        <Input
-          id="mamin-phone"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          placeholder="+7 900 000-00-00"
-        />
+      <div className={compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-4"}>
+        <div className="space-y-1">
+          <Label htmlFor="mamin-name">Имя</Label>
+          <Input
+            id="mamin-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Как к вам обращаться"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="mamin-phone">Телефон</Label>
+          <Input
+            id="mamin-phone"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="+7 900 000-00-00"
+          />
+        </div>
       </div>
       <Button
         type="submit"
         disabled={pending}
         size="lg"
-        className="h-12 w-full rounded-none border-2 border-foreground bg-accent text-base text-accent-foreground hover:bg-foreground hover:text-background"
+        className={cn(
+          "w-full rounded-none border-2 border-foreground bg-accent text-accent-foreground hover:bg-foreground hover:text-background",
+          compact ? "h-10 text-sm" : "h-12 text-base"
+        )}
       >
         {pending ? "Отправляем…" : "Оставить заявку"}
       </Button>
       <p className="text-xs leading-relaxed text-foreground/50">
-        Заявка приходит целиком: дата, вес, начинка, надпись и картинка. За 3-5
-        дней до даты берём 1000 ₽ как бронь.
+        За 3-5 дней до даты берём 1000 ₽ как бронь.
       </p>
     </form>
   );

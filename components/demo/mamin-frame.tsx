@@ -12,9 +12,11 @@ const MAX_HREF =
 export function MaminFrame({
   children,
   padded = false,
+  showFooter = true,
 }: {
   children: React.ReactNode;
   padded?: boolean;
+  showFooter?: boolean;
 }) {
   const phone = formatDemoPhone(PHONE_DIGITS);
 
@@ -64,12 +66,13 @@ export function MaminFrame({
       </header>
       <main
         className={cn(
-          "flex-1",
+          "flex flex-1 flex-col",
           padded && "mx-auto w-full max-w-3xl px-4 py-10 md:px-6"
         )}
       >
         {children}
       </main>
+      {showFooter ? (
       <footer className="border-t-2 border-foreground/80 px-4 py-8 text-sm md:px-6">
         <div className="mx-auto flex w-full max-w-[92rem] flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
@@ -90,6 +93,7 @@ export function MaminFrame({
           </div>
         </div>
       </footer>
+      ) : null}
     </div>
   );
 }
