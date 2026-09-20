@@ -6,5 +6,6 @@ export type DemoLead = {
   name: string;
   phone: string;
   summary: string;
+  image?: string;
   status: DemoLeadStatus;
 };

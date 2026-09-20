@@ -42,7 +42,7 @@ export function MaminFrame({
               href="/mamin#order"
               className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
             >
-              Как заказать
+              Заказать
             </a>
             <a
               href="/mamin#menu"

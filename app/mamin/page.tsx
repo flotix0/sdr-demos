@@ -2,12 +2,9 @@ import Link from "next/link";
 
 import { MaminFrame } from "@/components/demo/mamin-frame";
 import { DemoImage } from "@/components/demo/demo-shell";
+import { MaminOrderForm } from "@/components/demo/mamin-order-form";
 import { maminProducts } from "@/lib/demo/catalog";
-import {
-  MAMIN_FILLINGS,
-  MAMIN_ORDER_STEPS,
-  MAMIN_PLACES,
-} from "@/lib/demo/mamin";
+import { MAMIN_FILLINGS, MAMIN_PLACES } from "@/lib/demo/mamin";
 
 export default function MaminDraftPage() {
   return (
@@ -29,32 +26,37 @@ export default function MaminDraftPage() {
             Торты на заказ: день рождения, свадьба, корпоратив. Заказ за 3-5
             дней. От 1700 до 2500 ₽ за кг.
           </p>
+          <a
+            href="/mamin#order"
+            className="mt-6 border-2 border-foreground bg-accent px-5 py-2.5 text-sm tracking-wide text-accent-foreground uppercase"
+          >
+            Заказать торт
+          </a>
         </div>
       </section>
 
       <section
         id="order"
-        className="mx-auto grid max-w-6xl scroll-mt-8 gap-4 px-4 pb-4 md:grid-cols-2 md:px-6"
+        className="mx-auto grid max-w-6xl scroll-mt-8 gap-4 px-4 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(240px,320px)] md:px-6"
       >
         <div className="border-2 border-foreground bg-card px-5 py-6 md:px-6 md:py-8">
           <p className="text-[10px] tracking-[0.35em] uppercase text-foreground/50">
-            коротко
+            заявка
           </p>
-          <h2 className="font-heading mt-2 text-3xl">Как заказать</h2>
-          <ol className="mt-5 space-y-3">
-            {MAMIN_ORDER_STEPS.map((step, index) => (
-              <li key={step} className="flex gap-3 text-sm leading-relaxed">
-                <span className="font-heading w-6 shrink-0 text-lg leading-none">
-                  {index + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
+          <h2 className="font-heading mt-2 text-3xl">Индивидуальный заказ</h2>
+          <p className="mt-2 max-w-xl text-sm text-foreground/70">
+            Дата, начинка, картинка и надпись в одной заявке. Перезвоним, чтобы
+            подтвердить.
+          </p>
+          <div className="mt-6">
+            <MaminOrderForm
+              cakeOptions={maminProducts.map((item) => item.title)}
+            />
+          </div>
         </div>
         <div
           id="pickup"
-          className="border-2 border-foreground bg-card px-5 py-6 md:px-6 md:py-8"
+          className="h-fit border-2 border-foreground bg-card px-5 py-6 md:sticky md:top-6 md:px-6 md:py-8"
         >
           <p className="text-[10px] tracking-[0.35em] uppercase text-foreground/50">
             куда ехать
@@ -70,8 +72,8 @@ export default function MaminDraftPage() {
             ))}
           </ul>
           <p className="mt-6 text-sm leading-relaxed text-foreground/75">
-            Доставка по Екатеринбургу до 21:00. В заявке напишите улицу, дом,
-            подъезд, этаж и удобное время.
+            Доставка по Екатеринбургу до 21:00. Адрес с подъездом и этажом
+            укажите в заявке.
           </p>
         </div>
       </section>
@@ -108,8 +110,8 @@ export default function MaminDraftPage() {
             ))}
           </ul>
           <p className="mt-8 text-[11px] leading-relaxed text-[#f3e6c8]/55">
-            От 1700 до 2500 ₽ за кг. Декор и точную начинку согласуем в заявке.
-            Самовывоз: Будённого 1М или Лучистая 2.
+            От 1700 до 2500 ₽ за кг. Начинку, картинку и надпись укажите в
+            заявке. Самовывоз: Будённого 1М или Лучистая 2.
           </p>
         </aside>
 
@@ -134,18 +136,14 @@ export default function MaminDraftPage() {
         </div>
       </section>
 
-      <section
-        id="fillings"
-        className="mx-auto max-w-6xl px-4 pb-16 md:px-6"
-      >
+      <section id="fillings" className="mx-auto max-w-6xl px-4 pb-16 md:px-6">
         <div className="border-2 border-foreground bg-card px-5 py-6 md:px-8 md:py-8">
           <p className="text-[10px] tracking-[0.35em] uppercase text-foreground/50">
             начинки
           </p>
           <h2 className="font-heading mt-2 text-3xl">Что внутри</h2>
           <p className="mt-2 max-w-xl text-sm text-foreground/70">
-            Ориентир: от 1700 до 2500 ₽ за кг. Точные названия и цену
-            подтвердим в MAX.
+            Ориентир: от 1700 до 2500 ₽ за кг. Точную начинку выберите в заявке.
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
             {MAMIN_FILLINGS.filter((name) => name !== "Напишу свой вкус").map(

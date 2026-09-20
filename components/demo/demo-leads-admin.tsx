@@ -106,6 +106,13 @@ export function DemoLeadsAdmin({
                     <p className="max-w-xl text-sm leading-relaxed text-foreground/75">
                       {lead.summary}
                     </p>
+                    {lead.image ? (
+                      <img
+                        src={lead.image}
+                        alt="Картинка оформления"
+                        className="mt-2 h-28 w-28 border border-foreground/15 object-cover"
+                      />
+                    ) : null}
                     <p className="text-xs text-foreground/45">
                       {new Date(lead.createdAt).toLocaleString("ru-RU", {
                         day: "numeric",

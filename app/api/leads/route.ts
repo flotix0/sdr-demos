@@ -15,6 +15,21 @@ const BRANDS = new Set([
   "mamin",
 ]);
 
+const MAX_IMAGE_CHARS = 1_400_000;
+
+function parseLeadImage(value: unknown) {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const image = value.trim();
+  if (!image.startsWith("data:image/") || image.length > MAX_IMAGE_CHARS) {
+    return undefined;
+  }
+
+  return image;
+}
+
 export async function GET(request: Request) {
   const brand = new URL(request.url).searchParams.get("brand") ?? "";
   if (!BRANDS.has(brand)) {
@@ -30,6 +45,7 @@ export async function POST(request: Request) {
     name?: string;
     phone?: string;
     summary?: string;
+    image?: string;
   };
 
   if (!body.brand || !BRANDS.has(body.brand)) {
@@ -40,10 +56,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid lead" }, { status: 400 });
   }
 
+  const image = parseLeadImage(body.image);
+
   const lead = createDemoLead(body.brand, {
     name: body.name.trim(),
     phone: body.phone.trim(),
     summary: body.summary.trim(),
+    ...(image ? { image } : {}),
   });
 
   return NextResponse.json({ lead });
