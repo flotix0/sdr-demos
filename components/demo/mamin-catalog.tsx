@@ -46,24 +46,27 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
         })}
       </div>
 
-      <div className="grid gap-8 py-12 lg:grid-cols-[minmax(240px,300px)_1fr] xl:grid-cols-[minmax(260px,320px)_1fr]">
+      <div className="grid gap-8 py-12 lg:grid-cols-[minmax(280px,360px)_1fr]">
         <aside className="h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:px-6 lg:py-8">
           <p className="text-[10px] tracking-[0.35em] uppercase text-[#f3e6c8]/60">
             меню
           </p>
           <h2 className="font-heading mt-2 text-3xl text-[#f3e6c8]">Сейчас</h2>
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-4">
             {visible.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/mamin/${item.id}`}
-                  className="flex items-baseline gap-2 text-sm hover:text-white"
+                  className="relative flex items-end gap-2 text-sm hover:text-white"
                 >
-                  <span className="font-heading text-lg leading-none">
+                  <span className="relative z-10 max-w-[68%] bg-[#2a1810] pr-1 font-heading text-lg leading-snug">
                     {item.title}
                   </span>
-                  <span className="min-w-4 flex-1 border-b border-dotted border-[#f3e6c8]/35" />
-                  <span className="tabular-nums">
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute right-20 bottom-1.5 left-0 border-b border-dotted border-[#f3e6c8]/35"
+                  />
+                  <span className="relative z-10 ml-auto shrink-0 bg-[#2a1810] pl-1 tabular-nums">
                     {item.price.toLocaleString("ru-RU")} ₽/кг
                   </span>
                 </Link>
