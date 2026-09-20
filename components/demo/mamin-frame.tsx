@@ -44,12 +44,12 @@ export function MaminFrame({
             >
               Меню
             </a>
-            <a
-              href="/mamin#order"
+            <Link
+              href="/mamin/order"
               className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
             >
               Свой торт
-            </a>
+            </Link>
             <a
               href={MAX_HREF}
               target="_blank"

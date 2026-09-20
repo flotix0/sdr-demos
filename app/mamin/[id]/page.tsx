@@ -32,7 +32,7 @@ export default async function MaminProductPage({
             </p>
             <h1 className="font-heading mt-1 text-4xl md:text-5xl">{item.title}</h1>
           </div>
-          <div className="relative my-6 h-64 border border-foreground/15 md:h-80">
+          <div className="relative my-6 aspect-[4/5] w-full overflow-hidden border border-foreground/15">
             <DemoImage src={item.image} alt={item.title} />
           </div>
           <p className="text-sm leading-relaxed text-foreground/75">{item.detail}</p>

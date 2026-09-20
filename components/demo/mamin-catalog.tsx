@@ -76,23 +76,21 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
         </aside>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {visible.map((item, index) => (
+          {visible.map((item) => (
             <Link
               key={item.id}
               href={`/mamin/${item.id}`}
-              className="block border-2 border-foreground bg-card p-2"
+              className="flex h-full flex-col border-2 border-foreground bg-card p-2"
             >
-              <div
-                className={
-                  index % 3 === 0
-                    ? "relative h-64 xl:h-72"
-                    : "relative h-52 xl:h-60"
-                }
-              >
+              <div className="relative aspect-[4/5] w-full overflow-hidden">
                 <DemoImage src={item.image} alt={item.title} />
               </div>
-              <p className="font-heading mt-2 px-1 text-lg">{item.title}</p>
-              <p className="px-1 pb-1 text-xs text-foreground/60">{item.blurb}</p>
+              <div className="flex min-h-16 flex-1 flex-col px-1 pt-2 pb-1">
+                <p className="font-heading text-lg leading-tight">{item.title}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-foreground/60">
+                  {item.blurb}
+                </p>
+              </div>
             </Link>
           ))}
         </div>
