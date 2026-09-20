@@ -8,7 +8,7 @@ import { MAMIN_PLACES } from "@/lib/demo/mamin";
 export default function MaminDraftPage() {
   return (
     <MaminFrame>
-      <div className="mx-auto w-full max-w-[92rem] px-4 pt-6 md:px-8 md:pt-8">
+      <div className="mx-auto w-full max-w-[92rem] px-4 pt-3 md:px-8 md:pt-6">
         <MaminCatalog products={maminProducts} />
 
         <section id="pickup" className="mb-16 grid gap-4 md:grid-cols-3">

@@ -25,7 +25,7 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
 
   return (
     <section id="menu" className="scroll-mt-8">
-      <div className="flex flex-wrap justify-center gap-2 border-y border-foreground/20 py-4">
+      <div className="flex flex-wrap justify-center gap-2 border-y border-foreground/20 py-2.5 md:py-4">
         {categories.map((category) => {
           const selected = category === active;
           return (
@@ -46,8 +46,8 @@ export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
         })}
       </div>
 
-      <div className="grid gap-8 py-12 lg:grid-cols-[minmax(280px,360px)_1fr]">
-        <aside className="h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:px-6 lg:py-8">
+      <div className="grid gap-4 py-4 md:gap-8 md:py-8 lg:grid-cols-[minmax(280px,360px)_1fr] lg:py-10">
+        <aside className="hidden h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:block lg:px-6 lg:py-8">
           <p className="text-[10px] tracking-[0.35em] uppercase text-[#f3e6c8]/60">
             меню
           </p>

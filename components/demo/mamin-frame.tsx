@@ -23,23 +23,23 @@ export function MaminFrame({
   return (
     <div className="theme-bakery flex min-h-screen min-h-dvh flex-1 flex-col bg-background text-foreground">
       <header className="border-b-2 border-foreground/80">
-        <div className="mx-auto flex w-full max-w-[92rem] items-end justify-between gap-4 px-4 py-4 md:px-8 md:py-5">
-          <Link href="/mamin" className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex w-full max-w-[92rem] items-center justify-between gap-3 px-4 py-3 md:items-end md:gap-4 md:px-8 md:py-5">
+          <Link href="/mamin" className="flex min-w-0 items-center gap-2 md:gap-3">
             <img
               src="/demo/mamin/logo.jpg"
               alt="Мамин торт"
-              className="size-12 rounded-full border border-foreground/15 bg-white object-cover md:size-14"
+              className="size-10 shrink-0 rounded-full border border-foreground/15 bg-white object-cover md:size-14"
             />
             <span className="min-w-0">
-              <span className="block text-[10px] tracking-[0.35em] uppercase">
+              <span className="hidden text-[10px] tracking-[0.35em] uppercase md:block">
                 кондитерская · Екатеринбург
               </span>
-              <span className="font-heading block text-[1.45rem] leading-none md:text-4xl">
+              <span className="font-heading block truncate text-xl leading-none md:text-4xl">
                 {meta.short}
               </span>
             </span>
           </Link>
-          <nav className="flex shrink-0 items-center gap-4 pb-1 text-sm md:gap-6">
+          <nav className="flex shrink-0 items-center gap-2 md:gap-6 md:pb-1">
             <a
               href="/mamin#menu"
               className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
@@ -48,15 +48,19 @@ export function MaminFrame({
             </a>
             <Link
               href="/mamin/order"
-              className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
+              className="border-2 border-foreground bg-accent px-2 py-1.5 text-center text-[10px] leading-tight tracking-wide text-accent-foreground uppercase md:px-2.5 md:text-xs"
             >
-              Индивидуальный заказ
+              Индивидуальный
+              <span className="md:hidden">
+                <br />
+              </span>{" "}
+              заказ
             </Link>
             <a
               href={MAX_HREF}
               target="_blank"
               rel="noreferrer"
-              className="border-2 border-foreground bg-accent px-2.5 py-1.5 text-xs tracking-wide text-accent-foreground uppercase"
+              className="border-2 border-foreground px-2 py-1.5 text-xs tracking-wide uppercase md:px-2.5"
             >
               <span className="hidden md:inline">{phone}</span>
               <span className="md:hidden">MAX</span>
