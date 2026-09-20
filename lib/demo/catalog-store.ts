@@ -56,6 +56,7 @@ export function createCatalogItem(
     detail?: string;
     duration?: string;
     category?: string;
+    image?: string;
   }
 ): DemoCatalogItem {
   const current = listCatalog(brand);
@@ -68,7 +69,7 @@ export function createCatalogItem(
     detail: input.detail?.trim() || input.blurb,
     duration: input.duration,
     category: input.category,
-    image: fallbackImage,
+    image: input.image || fallbackImage,
     badge: "Новое",
     available: true,
   };
@@ -76,10 +77,24 @@ export function createCatalogItem(
   return item;
 }
 
+export type CatalogItemPatch = Partial<
+  Pick<
+    DemoCatalogItem,
+    | "available"
+    | "title"
+    | "price"
+    | "blurb"
+    | "detail"
+    | "duration"
+    | "category"
+    | "image"
+  >
+>;
+
 export function patchCatalogItem(
   brand: string,
   id: string,
-  patch: Partial<Pick<DemoCatalogItem, "available" | "title" | "price">>
+  patch: CatalogItemPatch
 ): DemoCatalogItem | null {
   const current = listCatalog(brand);
   let updated: DemoCatalogItem | null = null;

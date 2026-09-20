@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import { MaminFrame } from "@/components/demo/mamin-frame";
 import { DemoImage } from "@/components/demo/demo-shell";
 import { MaminOrderForm } from "@/components/demo/mamin-order-form";
-import { findMaminProduct } from "@/lib/demo/catalog";
+import { findCatalogItem } from "@/lib/demo/catalog-store";
 
 export default async function MaminProductPage({
   params,
 }: PageProps<"/mamin/[id]">) {
   const { id } = await params;
-  const item = findMaminProduct(id);
+  const item = findCatalogItem("mamin", id);
 
   if (!item) {
     notFound();
@@ -44,7 +44,9 @@ export default async function MaminProductPage({
             <p className="mt-2 text-sm leading-snug text-foreground/75">
               {item.detail}
             </p>
-            <p className="mt-2 font-heading text-xl">от 1 700 до 2 500 ₽/кг</p>
+            <p className="mt-2 font-heading text-xl">
+              от {item.price.toLocaleString("ru-RU")} ₽/кг
+            </p>
             <div className="mt-4">
               <MaminOrderForm productTitle={item.title} compact />
             </div>

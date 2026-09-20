@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { MaminFrame } from "@/components/demo/mamin-frame";
 import { MaminOrderForm } from "@/components/demo/mamin-order-form";
-import { maminProducts } from "@/lib/demo/catalog";
+import { listVisibleCatalog } from "@/lib/demo/catalog-store";
 import { MAMIN_PLACES } from "@/lib/demo/mamin";
 
 export default function MaminOrderPage() {
@@ -28,7 +28,7 @@ export default function MaminOrderPage() {
           </p>
           <div className="mt-8">
             <MaminOrderForm
-              cakeOptions={maminProducts.map((item) => item.title)}
+              cakeOptions={listVisibleCatalog("mamin").map((item) => item.title)}
             />
           </div>
         </article>

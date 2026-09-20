@@ -2,14 +2,13 @@ import Link from "next/link";
 
 import { MaminCatalog } from "@/components/demo/mamin-catalog";
 import { MaminFrame } from "@/components/demo/mamin-frame";
-import { maminProducts } from "@/lib/demo/catalog";
 import { MAMIN_PLACES } from "@/lib/demo/mamin";
 
 export default function MaminDraftPage() {
   return (
     <MaminFrame>
       <div className="mx-auto w-full max-w-[92rem] px-4 pt-3 md:px-8 md:pt-6">
-        <MaminCatalog products={maminProducts} />
+        <MaminCatalog />
 
         <section id="pickup" className="mb-16 grid gap-4 md:grid-cols-3">
           {MAMIN_PLACES.map((place) => (

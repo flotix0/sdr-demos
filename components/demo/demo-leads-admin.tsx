@@ -81,7 +81,7 @@ export function DemoLeadsAdmin({
           <p className="mx-auto mt-2 max-w-md text-foreground/60">{emptyText}</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid gap-4 xl:grid-cols-2">
           {leads.map((lead) => (
             <Card key={lead.id} className="border-foreground/10 bg-card py-0">
               <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
@@ -103,14 +103,14 @@ export function DemoLeadsAdmin({
                       <Phone className="size-3.5" />
                       {lead.phone}
                     </a>
-                    <p className="max-w-xl text-sm leading-relaxed text-foreground/75">
+                    <p className="text-sm leading-relaxed text-foreground/75">
                       {lead.summary}
                     </p>
                     {lead.image ? (
                       <img
                         src={lead.image}
                         alt="Картинка оформления"
-                        className="mt-2 h-28 w-28 border border-foreground/15 object-cover"
+                        className="mt-2 h-36 w-36 border border-foreground/15 object-cover"
                       />
                     ) : null}
                     <p className="text-xs text-foreground/45">

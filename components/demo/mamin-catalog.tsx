@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 
 import { DemoImage } from "@/components/demo/demo-shell";
-import type { DemoCatalogItem } from "@/lib/demo/catalog";
+import { useDemoCatalog } from "@/components/demo/use-demo-catalog";
 import { cn } from "@/lib/utils";
 
 const ALL = "Все";
 
-export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
+export function MaminCatalog() {
+  const { visible: products } = useDemoCatalog("mamin");
   const categories = useMemo(() => {
     const unique = products
       .map((item) => item.category)
