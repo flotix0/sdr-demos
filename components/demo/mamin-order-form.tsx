@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   MAMIN_FILLINGS,
   MAMIN_OWN_CAKE,
@@ -90,7 +89,11 @@ export function MaminOrderForm({
   const [customFilling, setCustomFilling] = useState("");
   const [inscription, setInscription] = useState("");
   const [pickup, setPickup] = useState(MAMIN_PICKUP[0]);
-  const [address, setAddress] = useState("");
+  const [street, setStreet] = useState("");
+  const [house, setHouse] = useState("");
+  const [entrance, setEntrance] = useState("");
+  const [floor, setFloor] = useState("");
+  const [apartment, setApartment] = useState("");
   const [reference, setReference] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -126,10 +129,20 @@ export function MaminOrderForm({
       return;
     }
 
-    if (needsAddress && !address.trim()) {
-      toast.error("Для доставки нужен адрес с подъездом и этажом");
+    if (needsAddress && (!street.trim() || !house.trim())) {
+      toast.error("Для доставки нужны улица и дом");
       return;
     }
+
+    const address = [
+      street.trim() && `ул. ${street.trim()}`,
+      house.trim() && `д. ${house.trim()}`,
+      entrance.trim() && `подъезд ${entrance.trim()}`,
+      floor.trim() && `этаж ${floor.trim()}`,
+      apartment.trim() && `кв. ${apartment.trim()}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
 
     const cakeText = needsCustomCake
       ? customCake.trim() || "свой вариант"
@@ -176,7 +189,11 @@ export function MaminOrderForm({
       setPhone("");
       setDate("");
       setInscription("");
-      setAddress("");
+      setStreet("");
+      setHouse("");
+      setEntrance("");
+      setFloor("");
+      setApartment("");
       setCustomFilling("");
       setCustomCake("");
       setReference("");
@@ -302,15 +319,52 @@ export function MaminOrderForm({
         />
       </div>
       {needsAddress ? (
-        <div className="space-y-1">
-          <Label htmlFor="mamin-address">Адрес доставки</Label>
-          <Textarea
-            id="mamin-address"
-            value={address}
-            onChange={(event) => setAddress(event.target.value)}
-            placeholder="Улица, дом, подъезд, этаж, квартира, удобное время"
-            className={compact ? "min-h-16" : undefined}
-          />
+        <div className={compact ? "grid gap-2 sm:grid-cols-6" : "grid gap-3 sm:grid-cols-6"}>
+          <div className="space-y-1 sm:col-span-4">
+            <Label htmlFor="mamin-street">Улица</Label>
+            <Input
+              id="mamin-street"
+              value={street}
+              onChange={(event) => setStreet(event.target.value)}
+              placeholder="Белинского"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="mamin-house">Дом</Label>
+            <Input
+              id="mamin-house"
+              value={house}
+              onChange={(event) => setHouse(event.target.value)}
+              placeholder="12"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="mamin-entrance">Подъезд</Label>
+            <Input
+              id="mamin-entrance"
+              value={entrance}
+              onChange={(event) => setEntrance(event.target.value)}
+              placeholder="2"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="mamin-floor">Этаж</Label>
+            <Input
+              id="mamin-floor"
+              value={floor}
+              onChange={(event) => setFloor(event.target.value)}
+              placeholder="5"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="mamin-apartment">Квартира</Label>
+            <Input
+              id="mamin-apartment"
+              value={apartment}
+              onChange={(event) => setApartment(event.target.value)}
+              placeholder="18"
+            />
+          </div>
         </div>
       ) : null}
       <div className={compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-4"}>
