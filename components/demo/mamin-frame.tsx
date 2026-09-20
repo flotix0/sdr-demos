@@ -77,8 +77,8 @@ export function MaminFrame({
         {children}
       </main>
       {showFooter ? (
-      <footer className="border-t-2 border-foreground/80 px-4 py-8 text-sm md:px-6">
-        <div className="mx-auto flex w-full max-w-[92rem] flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <footer className="border-t-2 border-foreground/80 py-8 text-sm">
+        <div className="mx-auto flex w-full max-w-[92rem] flex-col gap-3 px-4 md:flex-row md:items-end md:justify-between md:px-8">
           <div>
             <p className="font-heading text-2xl">{meta.title}</p>
             <p className="mt-1 text-foreground/70">{meta.address}</p>
