@@ -1,0 +1,102 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+
+import { DemoImage } from "@/components/demo/demo-shell";
+import type { DemoCatalogItem } from "@/lib/demo/catalog";
+import { cn } from "@/lib/utils";
+
+const ALL = "Все";
+
+export function MaminCatalog({ products }: { products: DemoCatalogItem[] }) {
+  const categories = useMemo(() => {
+    const unique = products
+      .map((item) => item.category)
+      .filter((name): name is string => Boolean(name));
+    return [ALL, ...Array.from(new Set(unique))];
+  }, [products]);
+
+  const [active, setActive] = useState(ALL);
+  const visible =
+    active === ALL
+      ? products
+      : products.filter((item) => item.category === active);
+
+  return (
+    <section id="menu" className="scroll-mt-8">
+      <div className="flex flex-wrap gap-2 border-y border-foreground/20 py-3">
+        {categories.map((category) => {
+          const selected = category === active;
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setActive(category)}
+              className={cn(
+                "border-2 border-foreground px-3 py-1.5 text-sm",
+                selected
+                  ? "bg-foreground text-background"
+                  : "bg-background hover:bg-foreground/5"
+              )}
+            >
+              {category}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid gap-8 py-12 lg:grid-cols-[minmax(240px,300px)_1fr] xl:grid-cols-[minmax(260px,320px)_1fr]">
+        <aside className="h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:px-6 lg:py-8">
+          <p className="text-[10px] tracking-[0.35em] uppercase text-[#f3e6c8]/60">
+            меню
+          </p>
+          <h2 className="font-heading mt-2 text-3xl text-[#f3e6c8]">Сейчас</h2>
+          <ul className="mt-6 space-y-3">
+            {visible.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/mamin/${item.id}`}
+                  className="flex items-baseline gap-2 text-sm hover:text-white"
+                >
+                  <span className="font-heading text-lg leading-none">
+                    {item.title}
+                  </span>
+                  <span className="min-w-4 flex-1 border-b border-dotted border-[#f3e6c8]/35" />
+                  <span className="tabular-nums">
+                    {item.price.toLocaleString("ru-RU")} ₽/кг
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-[11px] leading-relaxed text-[#f3e6c8]/55">
+            От 1700 до 2500 ₽ за кг. Самовывоз: Будённого 1М или Лучистая 2.
+          </p>
+        </aside>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {visible.map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/mamin/${item.id}`}
+              className="block border-2 border-foreground bg-card p-2"
+            >
+              <div
+                className={
+                  index % 3 === 0
+                    ? "relative h-64 xl:h-72"
+                    : "relative h-52 xl:h-60"
+                }
+              >
+                <DemoImage src={item.image} alt={item.title} />
+              </div>
+              <p className="font-heading mt-2 px-1 text-lg">{item.title}</p>
+              <p className="px-1 pb-1 text-xs text-foreground/60">{item.blurb}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

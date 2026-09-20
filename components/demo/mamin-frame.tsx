@@ -21,7 +21,7 @@ export function MaminFrame({
   return (
     <div className="theme-bakery flex min-h-screen min-h-dvh flex-1 flex-col bg-background text-foreground">
       <header className="border-b-2 border-foreground/80">
-        <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 py-4 md:px-6 md:py-5">
+        <div className="mx-auto flex w-full max-w-[92rem] items-end justify-between gap-4 px-4 py-4 md:px-8 md:py-5">
           <Link href="/mamin" className="flex min-w-0 items-center gap-3">
             <img
               src="/demo/mamin/logo.jpg"
@@ -39,16 +39,16 @@ export function MaminFrame({
           </Link>
           <nav className="flex shrink-0 items-center gap-4 pb-1 text-sm md:gap-6">
             <a
-              href="/mamin#order"
-              className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
-            >
-              Заказать
-            </a>
-            <a
               href="/mamin#menu"
               className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
             >
               Меню
+            </a>
+            <a
+              href="/mamin#order"
+              className="hidden underline decoration-foreground/30 underline-offset-4 md:inline"
+            >
+              Свой торт
             </a>
             <a
               href={MAX_HREF}
@@ -71,7 +71,7 @@ export function MaminFrame({
         {children}
       </main>
       <footer className="border-t-2 border-foreground/80 px-4 py-8 text-sm md:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div className="mx-auto flex w-full max-w-[92rem] flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-heading text-2xl">{meta.title}</p>
             <p className="mt-1 text-foreground/70">{meta.address}</p>
