@@ -27,6 +27,55 @@ const SEEDS: Record<string, DemoCatalogItem[]> = {
 };
 
 const catalogs = new Map<string, DemoCatalogItem[]>();
+const extraCategories = new Map<string, string[]>();
+
+function uniqueNames(names: string[]): string[] {
+  const result: string[] = [];
+  for (const raw of names) {
+    const name = raw.trim();
+    if (!name) {
+      continue;
+    }
+    if (result.some((item) => item.toLowerCase() === name.toLowerCase())) {
+      continue;
+    }
+    result.push(name);
+  }
+  return result;
+}
+
+export function listCategories(brand: string): string[] {
+  const fromItems = listCatalog(brand).map((item) => item.category ?? "");
+  const extras = extraCategories.get(brand) ?? [];
+  return uniqueNames([...fromItems, ...extras]);
+}
+
+export function resolveCategory(brand: string, raw?: string) {
+  const name = raw?.trim();
+  if (!name) {
+    return undefined;
+  }
+  return listCategories(brand).find(
+    (item) => item.toLowerCase() === name.toLowerCase()
+  );
+}
+
+export function addCategory(brand: string, raw: string) {
+  const name = raw.trim().replace(/\s+/g, " ");
+  if (!name) {
+    return { error: "empty" as const };
+  }
+
+  const existing = listCategories(brand).find(
+    (item) => item.toLowerCase() === name.toLowerCase()
+  );
+  if (existing) {
+    return { error: "duplicate" as const, category: existing };
+  }
+
+  extraCategories.set(brand, [...(extraCategories.get(brand) ?? []), name]);
+  return { category: name };
+}
 
 function cloneItems(items: DemoCatalogItem[]): DemoCatalogItem[] {
   return items.map((item) => ({ ...item, available: item.available !== false }));
@@ -68,7 +117,7 @@ export function createCatalogItem(
     blurb: input.blurb,
     detail: input.detail?.trim() || input.blurb,
     duration: input.duration,
-    category: input.category,
+    category: resolveCategory(brand, input.category),
     image: input.image || fallbackImage,
     badge: "Новое",
     available: true,
@@ -102,7 +151,11 @@ export function patchCatalogItem(
     if (item.id !== id) {
       return item;
     }
-    updated = { ...item, ...patch };
+    const nextItem = { ...item, ...patch };
+    if (patch.category !== undefined) {
+      nextItem.category = resolveCategory(brand, patch.category);
+    }
+    updated = nextItem;
     return updated;
   });
   catalogs.set(brand, next);

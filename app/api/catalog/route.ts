@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 
 import {
+  addCategory,
   createCatalogItem,
   findCatalogItem,
   listCatalog,
+  listCategories,
   patchCatalogItem,
   type CatalogItemPatch,
 } from "@/lib/demo/catalog-store";
@@ -41,7 +43,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unknown brand" }, { status: 400 });
   }
 
-  return NextResponse.json({ items: listCatalog(brand) });
+  return NextResponse.json({
+    items: listCatalog(brand),
+    categories: listCategories(brand),
+  });
 }
 
 export async function POST(request: Request) {
@@ -54,9 +59,31 @@ export async function POST(request: Request) {
     duration?: string;
     category?: string;
     image?: string;
+    addCategory?: string;
   };
 
-  if (!body.brand || !BRANDS.has(body.brand) || !body.title?.trim() || !body.blurb?.trim()) {
+  if (!body.brand || !BRANDS.has(body.brand)) {
+    return NextResponse.json({ error: "invalid item" }, { status: 400 });
+  }
+
+  if (typeof body.addCategory === "string") {
+    const result = addCategory(body.brand, body.addCategory);
+    if (result.error === "empty") {
+      return NextResponse.json({ error: "empty category" }, { status: 400 });
+    }
+    if (result.error === "duplicate") {
+      return NextResponse.json(
+        { error: "duplicate category", category: result.category },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({
+      category: result.category,
+      categories: listCategories(body.brand),
+    });
+  }
+
+  if (!body.title?.trim() || !body.blurb?.trim()) {
     return NextResponse.json({ error: "invalid item" }, { status: 400 });
   }
 

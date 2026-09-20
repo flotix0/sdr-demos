@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -125,12 +125,14 @@ function CatalogFields({
   onChange,
   showDuration,
   idPrefix,
+  categories,
 }: {
   brand: string;
   draft: CatalogDraft;
   onChange: (draft: CatalogDraft) => void;
   showDuration: boolean;
   idPrefix: string;
+  categories: string[];
 }) {
   function set<K extends keyof CatalogDraft>(key: K, value: CatalogDraft[K]) {
     onChange({ ...draft, [key]: value });
@@ -166,12 +168,21 @@ function CatalogFields({
         </div>
         <div className="space-y-1">
           <Label htmlFor={`${idPrefix}-category`}>Категория</Label>
-          <Input
+          <select
             id={`${idPrefix}-category`}
             value={draft.category}
             onChange={(event) => set("category", event.target.value)}
-            placeholder={brand === "mamin" ? "Детские" : "Раздел на витрине"}
-          />
+            className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+          >
+            <option value="">
+              {categories.length ? "Выберите категорию" : "Сначала добавьте категорию"}
+            </option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </select>
         </div>
         {showDuration ? (
           <div className="space-y-1">
@@ -212,82 +223,97 @@ export function DemoCatalogAdmin({
   noun,
   showDuration = false,
 }: DemoCatalogAdminProps) {
-  const { items, refresh } = useDemoCatalog(brand);
+  const { items, categories, refresh } = useDemoCatalog(brand);
   const [draft, setDraft] = useState<CatalogDraft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<CatalogDraft>(EMPTY_DRAFT);
+  const [newCategory, setNewCategory] = useState("");
   const [pending, setPending] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  async function addItem(event: React.FormEvent) {
+  const editingItem = items.find((item) => item.id === editingId);
+
+  function resetForm() {
+    setEditingId(null);
+    setDraft(EMPTY_DRAFT);
+  }
+
+  function startEdit(item: DemoCatalogItem) {
+    setEditingId(item.id);
+    setDraft(draftFromItem(item));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function submitForm(event: React.FormEvent) {
     event.preventDefault();
     if (!draft.title.trim() || !draft.blurb.trim() || !draft.price.trim()) {
       toast.error("Название, цена и короткое описание обязательны");
+      return;
+    }
+    if (!draft.category) {
+      toast.error("Выберите категорию");
       return;
     }
 
     setPending(true);
     try {
       const response = await fetch("/api/catalog", {
-        method: "POST",
+        method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           brand,
+          id: editingId || undefined,
           title: draft.title.trim(),
           price: Number(draft.price),
           blurb: draft.blurb.trim(),
           detail: draft.detail.trim(),
           duration: draft.duration.trim(),
-          category: draft.category.trim(),
+          category: draft.category,
           image: draft.image || undefined,
         }),
       });
       if (!response.ok) {
         throw new Error("fail");
       }
-      toast.success("Позиция уже на витрине");
-      setDraft(EMPTY_DRAFT);
+      toast.success(editingId ? "Позиция обновлена" : "Позиция уже на витрине");
+      resetForm();
       await refresh();
     } catch {
-      toast.error("Не удалось добавить");
+      toast.error(editingId ? "Не удалось сохранить" : "Не удалось добавить");
     } finally {
       setPending(false);
     }
   }
 
-  async function saveItem(id: string) {
-    if (!editDraft.title.trim() || !editDraft.blurb.trim() || !editDraft.price.trim()) {
-      toast.error("Название, цена и короткое описание обязательны");
+  async function createCategory(event: React.FormEvent) {
+    event.preventDefault();
+    const name = newCategory.trim();
+    if (!name) {
+      toast.error("Напишите название категории");
       return;
     }
 
-    setPending(true);
-    try {
-      const response = await fetch("/api/catalog", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          brand,
-          id,
-          title: editDraft.title.trim(),
-          price: Number(editDraft.price),
-          blurb: editDraft.blurb.trim(),
-          detail: editDraft.detail.trim(),
-          duration: editDraft.duration.trim(),
-          category: editDraft.category.trim(),
-          image: editDraft.image || undefined,
-        }),
-      });
-      if (!response.ok) {
-        throw new Error("fail");
-      }
-      toast.success("Позиция обновлена");
-      setEditingId(null);
-      await refresh();
-    } catch {
-      toast.error("Не удалось сохранить");
-    } finally {
-      setPending(false);
+    const response = await fetch("/api/catalog", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brand, addCategory: name }),
+    });
+
+    if (response.status === 409) {
+      toast.error("Такая категория уже есть");
+      return;
     }
+    if (!response.ok) {
+      toast.error("Не удалось добавить категорию");
+      return;
+    }
+
+    const data = (await response.json()) as { category?: string };
+    setNewCategory("");
+    if (data.category && !draft.category) {
+      setDraft({ ...draft, category: data.category });
+    }
+    toast.success("Категория добавлена");
+    await refresh();
   }
 
   async function setAvailable(id: string, available: boolean) {
@@ -307,26 +333,75 @@ export function DemoCatalogAdmin({
           {noun} на сайте
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-foreground/60">
-          Можно поменять название, цену, текст и фото. Скрытая позиция
-          пропадает с витрины, но остаётся здесь.
+          Категории задаются отдельно, в карточке только выбор. Скрытая
+          позиция пропадает с витрины, но остаётся здесь.
         </p>
       </div>
 
       <form
-        onSubmit={addItem}
+        onSubmit={createCategory}
+        className="space-y-3 rounded-3xl border border-foreground/10 bg-card p-5"
+      >
+        <p className="text-sm font-medium">Категории</p>
+        {categories.length ? (
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <span
+                key={category}
+                className="border border-foreground/15 px-3 py-1 text-sm"
+              >
+                {category}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-foreground/55">Пока ни одной. Добавьте первую.</p>
+        )}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Input
+            value={newCategory}
+            onChange={(event) => setNewCategory(event.target.value)}
+            placeholder="Например, Детские"
+            className="sm:max-w-xs"
+          />
+          <Button type="submit" variant="outline">
+            Добавить категорию
+          </Button>
+        </div>
+      </form>
+
+      <form
+        ref={formRef}
+        onSubmit={submitForm}
         className="space-y-4 rounded-3xl border border-foreground/10 bg-card p-5"
       >
-        <p className="text-sm font-medium">Новая позиция</p>
+        <p className="text-sm font-medium">
+          {editingItem ? `Изменить: ${editingItem.title}` : "Новая позиция"}
+        </p>
         <CatalogFields
           brand={brand}
           draft={draft}
           onChange={setDraft}
           showDuration={showDuration}
-          idPrefix={`${brand}-new`}
+          idPrefix={`${brand}-form`}
+          categories={categories}
         />
-        <Button type="submit" disabled={pending} className="bg-accent text-accent-foreground">
-          {pending && !editingId ? "Добавляем…" : `Добавить ${noun.toLowerCase()}`}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={pending} className="bg-accent text-accent-foreground">
+            {pending
+              ? editingId
+                ? "Сохраняем…"
+                : "Добавляем…"
+              : editingId
+                ? "Сохранить"
+                : `Добавить ${noun.toLowerCase()}`}
+          </Button>
+          {editingId ? (
+            <Button type="button" variant="outline" onClick={resetForm}>
+              Отмена
+            </Button>
+          ) : null}
+        </div>
       </form>
 
       <div className="grid gap-3 xl:grid-cols-2">
@@ -335,83 +410,53 @@ export function DemoCatalogAdmin({
           return (
             <Card
               key={item.id}
-              className={`border-foreground/10 bg-card py-0 ${editing ? "xl:col-span-2" : ""}`}
+              className={`border-foreground/10 bg-card py-0 ${
+                editing ? "border-accent" : ""
+              }`}
             >
               <CardContent className="p-4">
-                {editing ? (
-                  <div className="space-y-4">
-                    <CatalogFields
-                      brand={brand}
-                      draft={editDraft}
-                      onChange={setEditDraft}
-                      showDuration={showDuration}
-                      idPrefix={`${brand}-edit-${item.id}`}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="size-16 shrink-0 object-cover"
                     />
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        disabled={pending}
-                        className="bg-accent text-accent-foreground"
-                        onClick={() => void saveItem(item.id)}
-                      >
-                        {pending ? "Сохраняем…" : "Сохранить"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setEditingId(null)}
-                      >
-                        Отмена
-                      </Button>
+                    <div className="min-w-0">
+                      <p className="font-semibold">
+                        {item.title}
+                        {item.available === false ? (
+                          <span className="ml-2 text-xs font-normal text-foreground/45">
+                            скрыто
+                          </span>
+                        ) : null}
+                      </p>
+                      <p className="text-sm text-foreground/60">
+                        {item.price.toLocaleString("ru-RU")} ₽
+                        {item.duration ? ` · ${item.duration}` : ""}
+                        {item.category ? ` · ${item.category}` : ""}
+                      </p>
                     </div>
                   </div>
-                ) : (
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={item.image}
-                        alt=""
-                        className="size-16 shrink-0 object-cover"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-semibold">
-                          {item.title}
-                          {item.available === false ? (
-                            <span className="ml-2 text-xs font-normal text-foreground/45">
-                              скрыто
-                            </span>
-                          ) : null}
-                        </p>
-                        <p className="text-sm text-foreground/60">
-                          {item.price.toLocaleString("ru-RU")} ₽
-                          {item.duration ? ` · ${item.duration}` : ""}
-                          {item.category ? ` · ${item.category}` : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditingId(item.id);
-                          setEditDraft(draftFromItem(item));
-                        }}
-                      >
-                        Изменить
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          void setAvailable(item.id, item.available === false)
-                        }
-                      >
-                        {item.available === false ? "Показать" : "Скрыть"}
-                      </Button>
-                    </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => startEdit(item)}
+                    >
+                      Изменить
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        void setAvailable(item.id, item.available === false)
+                      }
+                    >
+                      {item.available === false ? "Показать" : "Скрыть"}
+                    </Button>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           );
