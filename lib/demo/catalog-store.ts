@@ -84,6 +84,13 @@ function cloneItems(items: DemoCatalogItem[]): DemoCatalogItem[] {
 export function listCatalog(brand: string): DemoCatalogItem[] {
   if (!catalogs.has(brand)) {
     catalogs.set(brand, cloneItems(SEEDS[brand] ?? []));
+  } else if (brand === "mamin") {
+    const current = catalogs.get(brand) ?? [];
+    const have = new Set(current.map((item) => item.id));
+    const missing = cloneItems(SEEDS.mamin).filter((item) => !have.has(item.id));
+    if (missing.length) {
+      catalogs.set(brand, [...current, ...missing]);
+    }
   }
   return catalogs.get(brand) ?? [];
 }

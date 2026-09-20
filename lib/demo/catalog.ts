@@ -381,6 +381,39 @@ export const maminProducts: DemoCatalogItem[] = [
     available: true,
   },
   {
+    id: "kids-hero",
+    title: "Торт с героем",
+    price: 1900,
+    blurb: "Персонаж из мультфильма, ягоды, имя на креме.",
+    detail:
+      "Пришлите картинку героя и имя. Вес 150-200 г на ребёнка, начинку выберите в заявке.",
+    image: "/demo/mamin/cake-2.jpg",
+    category: "Детские",
+    available: true,
+  },
+  {
+    id: "kids-one",
+    title: "Торт на годик",
+    price: 1800,
+    blurb: "Цифра 1, нежный крем, ягоды. Можно без мастики.",
+    detail:
+      "Цифру и цвет согласуем по фото. Самовывоз: Горный Щит или Солнечный.",
+    image: "/demo/mamin/cake-4.jpg",
+    category: "Детские",
+    available: true,
+  },
+  {
+    id: "kids-school",
+    title: "Торт в школу",
+    price: 1700,
+    blurb: "На 1 сентября или выпускной. Надпись и ягоды.",
+    detail:
+      "Надпись и картинку оформления напишите в заявке. Бронь даты 1000 ₽.",
+    image: "/demo/mamin/cake-5.jpg",
+    category: "Детские",
+    available: true,
+  },
+  {
     id: "party",
     title: "Праздничный торт",
     price: 1700,
@@ -389,17 +422,6 @@ export const maminProducts: DemoCatalogItem[] = [
       "Вес считаем 150-200 г на человека. Начинку выберите в заявке или напишите любимый вкус.",
     image: "/demo/mamin/cake-2.jpg",
     category: "Праздник",
-    available: true,
-  },
-  {
-    id: "wedding",
-    title: "Свадебный торт",
-    price: 1700,
-    blurb: "Ярусы, живые цветы, топпер по вашим буквам.",
-    detail:
-      "Ярусы, цветы и топпер. Эскиз приложите в заявке, бронь 1000 ₽ держит день.",
-    image: "/demo/mamin/cake-3.jpg",
-    category: "Свадьба",
     available: true,
   },
   {
@@ -414,6 +436,72 @@ export const maminProducts: DemoCatalogItem[] = [
     available: true,
   },
   {
+    id: "party-number",
+    title: "Торт с цифрой",
+    price: 1800,
+    blurb: "Возраст цифрой, ягоды, шоколадная крошка.",
+    detail:
+      "Цифру напишите в заявке. Начинку: ваниль, шоколад, ягода или свой вкус.",
+    image: "/demo/mamin/cake-1.jpg",
+    category: "Праздник",
+    available: true,
+  },
+  {
+    id: "party-jubilee",
+    title: "Торт на юбилей",
+    price: 2000,
+    blurb: "Сдержанный декор, надпись с датой, ягоды.",
+    detail:
+      "Надпись и цвет крема согласуем по фото. Заказ за 3-5 дней, бронь 1000 ₽.",
+    image: "/demo/mamin/cake-5.jpg",
+    category: "Праздник",
+    available: true,
+  },
+  {
+    id: "wedding",
+    title: "Свадебный торт",
+    price: 2200,
+    blurb: "Ярусы, живые цветы, топпер по вашим буквам.",
+    detail:
+      "Ярусы, цветы и топпер. Эскиз приложите в заявке, бронь 1000 ₽ держит день.",
+    image: "/demo/mamin/cake-3.jpg",
+    category: "Свадьба",
+    available: true,
+  },
+  {
+    id: "wedding-tiers",
+    title: "Двухъярусный свадебный",
+    price: 2500,
+    blurb: "Два яруса, цветы, лента под платье.",
+    detail:
+      "Вес от 3 кг. Эскиз и начинку на каждый ярус напишите в заявке.",
+    image: "/demo/mamin/cake-1.jpg",
+    category: "Свадьба",
+    available: true,
+  },
+  {
+    id: "wedding-flowers",
+    title: "Свадебный с цветами",
+    price: 2300,
+    blurb: "Живые или сахарные цветы, без яркой мастики.",
+    detail:
+      "Цвета под букет невесты. Картинку оформления приложите к заявке.",
+    image: "/demo/mamin/cake-4.jpg",
+    category: "Свадьба",
+    available: true,
+  },
+  {
+    id: "wedding-small",
+    title: "Торт на роспись",
+    price: 1900,
+    blurb: "Небольшой, на 6-8 человек. Топпер с инициалами.",
+    detail:
+      "1,5-2 кг. Самовывоз в день росписи: Горный Щит или Солнечный.",
+    image: "/demo/mamin/cake-2.jpg",
+    category: "Свадьба",
+    available: true,
+  },
+  {
     id: "corporate",
     title: "Корпоративный торт",
     price: 1700,
@@ -421,6 +509,39 @@ export const maminProducts: DemoCatalogItem[] = [
     detail:
       "Надпись под повод компании. Дата, вес и адрес подъезда собираются в одной заявке.",
     image: "/demo/mamin/cake-5.jpg",
+    category: "Корпоратив",
+    available: true,
+  },
+  {
+    id: "corporate-logo",
+    title: "Торт с логотипом",
+    price: 2000,
+    blurb: "Логотип компании на креме или сахарной картинке.",
+    detail:
+      "Пришлите логотип в заявке. Вес считаем по числу гостей, 150-200 г на человека.",
+    image: "/demo/mamin/cake-3.jpg",
+    category: "Корпоратив",
+    available: true,
+  },
+  {
+    id: "corporate-office",
+    title: "Торт в офис",
+    price: 1800,
+    blurb: "Доставка к времени совещания или дня рождения.",
+    detail:
+      "Адрес офиса, подъезд и этаж напишите в заявке. Доставка до 21:00.",
+    image: "/demo/mamin/cake-1.jpg",
+    category: "Корпоратив",
+    available: true,
+  },
+  {
+    id: "corporate-team",
+    title: "Торт на тимбилдинг",
+    price: 1900,
+    blurb: "Большой, с надписью команды. Режется на всех.",
+    detail:
+      "От 2,5 кг. Начинку и надпись соберём в одной заявке.",
+    image: "/demo/mamin/cake-2.jpg",
     category: "Корпоратив",
     available: true,
   },
