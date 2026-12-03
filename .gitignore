@@ -1,6 +1,8 @@
 # dependencies
 node_modules/
-.pnpm-store/
+.next/
+.env
+*.zip
 
 # Next.js build output
 .next/
