@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,10 @@ interface DemoCatalogAdminProps {
   brand: string;
   noun: string;
   showDuration?: boolean;
+  editId?: string | null;
 }
+
+const MAX_PHOTOS = 8;
 
 type CatalogDraft = {
   title: string;
@@ -24,7 +28,7 @@ type CatalogDraft = {
   detail: string;
   duration: string;
   category: string;
-  image: string;
+  photos: string[];
 };
 
 const EMPTY_DRAFT: CatalogDraft = {
@@ -34,8 +38,22 @@ const EMPTY_DRAFT: CatalogDraft = {
   detail: "",
   duration: "",
   category: "",
-  image: "",
+  photos: [],
 };
+
+function uniquePhotos(photos: string[]) {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const src of photos) {
+    const value = src.trim();
+    if (!value || seen.has(value)) {
+      continue;
+    }
+    seen.add(value);
+    out.push(value);
+  }
+  return out;
+}
 
 function draftFromItem(item: DemoCatalogItem): CatalogDraft {
   return {
@@ -45,7 +63,7 @@ function draftFromItem(item: DemoCatalogItem): CatalogDraft {
     detail: item.detail,
     duration: item.duration ?? "",
     category: item.category ?? "",
-    image: item.image,
+    photos: uniquePhotos([item.image, ...(item.gallery ?? [])]),
   };
 }
 
@@ -68,53 +86,107 @@ async function compressCatalogPhoto(file: File) {
   return canvas.toDataURL("image/jpeg", 0.72);
 }
 
-function PhotoPicker({
+function GalleryPicker({
   id,
-  value,
+  photos,
   onChange,
   label,
 }: {
   id: string;
-  value: string;
-  onChange: (value: string) => void;
+  photos: string[];
+  onChange: (photos: string[]) => void;
   label: string;
 }) {
+  const canAdd = photos.length < MAX_PHOTOS;
+
   async function onPick(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const files = [...(event.target.files ?? [])];
     event.target.value = "";
-    if (!file) {
+    if (!files.length) {
       return;
     }
 
-    try {
-      onChange(await compressCatalogPhoto(file));
-    } catch {
-      toast.error("Нужна картинка: jpg, png или фото с телефона");
+    const next = [...photos];
+    for (const file of files) {
+      if (next.length >= MAX_PHOTOS) {
+        toast.error(`Можно не больше ${MAX_PHOTOS} фото`);
+        break;
+      }
+      try {
+        next.push(await compressCatalogPhoto(file));
+      } catch {
+        toast.error("Нужна картинка: jpg, png или фото с телефона");
+      }
+    }
+    onChange(uniquePhotos(next).slice(0, MAX_PHOTOS));
+  }
+
+  function removeAt(index: number) {
+    onChange(photos.filter((_, i) => i !== index));
+  }
+
+  function makeCover(index: number) {
+    const next = [...photos];
+    const [picked] = next.splice(index, 1);
+    if (picked) {
+      onChange([picked, ...next]);
     }
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
-      <label
-        htmlFor={id}
-        className="relative flex aspect-[4/5] w-full cursor-pointer overflow-hidden border border-dashed border-foreground/25 bg-background"
-      >
-        {value ? (
-          <img src={value} alt="" className="size-full object-cover" />
-        ) : (
-          <span className="m-auto px-3 text-center text-sm text-foreground/50">
-            Нажмите, чтобы добавить фото
-          </span>
-        )}
-      </label>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {photos.map((src, index) => (
+          <div
+            key={`${index}-${src.length}-${src.slice(-20)}`}
+            className="relative aspect-square overflow-hidden border border-foreground/15 bg-background"
+          >
+            <img src={src} alt="" className="size-full object-cover" />
+            {index === 0 ? (
+              <span className="absolute left-1 top-1 bg-background/90 px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
+                главное
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => makeCover(index)}
+                className="absolute left-1 top-1 bg-background/90 px-1.5 py-0.5 text-[10px] uppercase tracking-wide hover:bg-background"
+              >
+                на витрину
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="Убрать фото"
+              onClick={() => removeAt(index)}
+              className="absolute right-1 top-1 bg-background/90 px-1.5 py-0.5 text-sm leading-none hover:bg-background"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        {canAdd ? (
+          <label
+            htmlFor={id}
+            className="flex aspect-square cursor-pointer items-center justify-center border border-dashed border-foreground/25 bg-background px-3 text-center text-sm text-foreground/50"
+          >
+            {photos.length ? "Ещё фото" : "Добавить фото"}
+          </label>
+        ) : null}
+      </div>
       <input
         id={id}
         type="file"
         accept="image/*"
+        multiple
         className="sr-only"
         onChange={(event) => void onPick(event)}
       />
+      <p className="text-xs text-foreground/50">
+        До {MAX_PHOTOS} кадров. На сайте их можно листать. Первое фото видно на
+        витрине.
+      </p>
     </div>
   );
 }
@@ -139,12 +211,20 @@ function CatalogFields({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
-      <PhotoPicker
+    <div className="grid gap-4">
+      <GalleryPicker
         id={`${idPrefix}-photo`}
-        value={draft.image}
-        onChange={(image) => set("image", image)}
-        label={brand === "mamin" || brand === "bakery" ? "Фото торта" : "Фото"}
+        photos={draft.photos}
+        onChange={(photos) => set("photos", photos)}
+        label={
+          brand === "mamin" ||
+          brand === "bakery" ||
+          brand === "galkina" ||
+          brand === "venchik" ||
+          brand === "tvoi"
+            ? "Фото торта"
+            : "Фото"
+        }
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
@@ -222,35 +302,80 @@ export function DemoCatalogAdmin({
   brand,
   noun,
   showDuration = false,
+  editId = null,
 }: DemoCatalogAdminProps) {
+  const pathname = usePathname();
   const { items, categories, refresh } = useDemoCatalog(brand);
-  const [draft, setDraft] = useState<CatalogDraft>(EMPTY_DRAFT);
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [pending, setPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const wantedEdit =
+    editId ||
+    (typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("edit")
+      : null);
+  const [draft, setDraft] = useState<CatalogDraft>(EMPTY_DRAFT);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [trackedEdit, setTrackedEdit] = useState<string | null>(null);
+  const [draftDirty, setDraftDirty] = useState(false);
 
-  const editingItem = items.find((item) => item.id === editingId);
-
-  function resetForm() {
-    setEditingId(null);
-    setDraft(EMPTY_DRAFT);
+  if (wantedEdit !== trackedEdit) {
+    setTrackedEdit(wantedEdit);
+    setEditingId(wantedEdit);
+    setDraftDirty(false);
+    const match = wantedEdit
+      ? items.find((entry) => entry.id === wantedEdit)
+      : undefined;
+    setDraft(match ? draftFromItem(match) : EMPTY_DRAFT);
   }
 
-  function startEdit(item: DemoCatalogItem) {
-    setEditingId(item.id);
-    setDraft(draftFromItem(item));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  useEffect(() => {
+    if (!editingId || draftDirty) {
+      return;
+    }
+    const match = items.find((entry) => entry.id === editingId);
+    if (!match) {
+      return;
+    }
+    const next = draftFromItem(match);
+    setDraft((prev) =>
+      prev.photos.join("|") === next.photos.join("|") &&
+      prev.title === next.title &&
+      prev.price === next.price &&
+      prev.category === next.category &&
+      prev.blurb === next.blurb &&
+      prev.detail === next.detail
+        ? prev
+        : next
+    );
+  }, [items, editingId, draftDirty]);
+
+  const editingItem = items.find((item) => item.id === editingId);
+  const catalogHref = `${pathname}?tab=catalog`;
+
+  function resetForm() {
+    setTrackedEdit(null);
+    setEditingId(null);
+    setDraftDirty(false);
+    setDraft(EMPTY_DRAFT);
   }
 
   async function submitForm(event: React.FormEvent) {
     event.preventDefault();
-    if (!draft.title.trim() || !draft.blurb.trim() || !draft.price.trim()) {
-      toast.error("Название, цена и короткое описание обязательны");
+    if (!draft.title.trim() || !draft.price.trim()) {
+      toast.error("Название и цена обязательны");
       return;
     }
     if (!draft.category) {
       toast.error("Выберите категорию");
+      return;
+    }
+
+    const price = Number(
+      String(draft.price).replace(/\s/g, "").replace(",", ".")
+    );
+    if (!Number.isFinite(price) || price <= 0) {
+      toast.error("Цена должна быть числом больше нуля");
       return;
     }
 
@@ -263,18 +388,23 @@ export function DemoCatalogAdmin({
           brand,
           id: editingId || undefined,
           title: draft.title.trim(),
-          price: Number(draft.price),
+          price,
           blurb: draft.blurb.trim(),
           detail: draft.detail.trim(),
           duration: draft.duration.trim(),
           category: draft.category,
-          image: draft.image || undefined,
+          image: draft.photos[0] || undefined,
+          gallery: draft.photos.slice(1),
         }),
       });
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
       if (!response.ok) {
-        throw new Error("fail");
+        throw new Error(payload.error || "fail");
       }
       toast.success(editingId ? "Позиция обновлена" : "Позиция уже на витрине");
+      window.history.replaceState(null, "", catalogHref);
       resetForm();
       await refresh();
     } catch {
@@ -316,6 +446,34 @@ export function DemoCatalogAdmin({
     await refresh();
   }
 
+  async function deleteCategory(name: string) {
+    const used = items.filter((item) => item.category === name).length;
+    const ok = window.confirm(
+      used
+        ? `Удалить «${name}»? Категория снимется с ${used} позиций.`
+        : `Удалить категорию «${name}»?`
+    );
+    if (!ok) {
+      return;
+    }
+
+    const response = await fetch("/api/catalog", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brand, removeCategory: name }),
+    });
+    if (!response.ok) {
+      toast.error("Не удалось удалить категорию");
+      return;
+    }
+
+    if (draft.category === name) {
+      setDraft({ ...draft, category: "" });
+    }
+    toast.success("Категория удалена");
+    await refresh();
+  }
+
   async function setAvailable(id: string, available: boolean) {
     await fetch("/api/catalog", {
       method: "PATCH",
@@ -346,12 +504,23 @@ export function DemoCatalogAdmin({
         {categories.length ? (
           <div className="flex flex-wrap gap-2">
             {categories.map((category) => (
-              <span
+              <form
                 key={category}
-                className="border border-foreground/15 px-3 py-1 text-sm"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void deleteCategory(category);
+                }}
+                className="inline-flex items-center gap-1 border border-foreground/15 px-2 py-1 text-sm"
               >
-                {category}
-              </span>
+                <span>{category}</span>
+                <button
+                  type="submit"
+                  aria-label={`Удалить ${category}`}
+                  className="px-1 text-foreground/45 hover:text-foreground"
+                >
+                  ×
+                </button>
+              </form>
             ))}
           </div>
         ) : (
@@ -381,7 +550,10 @@ export function DemoCatalogAdmin({
         <CatalogFields
           brand={brand}
           draft={draft}
-          onChange={setDraft}
+          onChange={(next) => {
+            setDraftDirty(true);
+            setDraft(next);
+          }}
           showDuration={showDuration}
           idPrefix={`${brand}-form`}
           categories={categories}
@@ -397,9 +569,12 @@ export function DemoCatalogAdmin({
                 : `Добавить ${noun.toLowerCase()}`}
           </Button>
           {editingId ? (
-            <Button type="button" variant="outline" onClick={resetForm}>
+            <a
+              href={catalogHref}
+              className="inline-flex h-8 items-center border border-border bg-background px-3 text-sm hover:bg-muted"
+            >
               Отмена
-            </Button>
+            </a>
           ) : null}
         </div>
       </form>
@@ -407,6 +582,10 @@ export function DemoCatalogAdmin({
       <div className="grid gap-3 xl:grid-cols-2">
         {items.map((item) => {
           const editing = editingId === item.id;
+          const photoCount = uniquePhotos([
+            item.image,
+            ...(item.gallery ?? []),
+          ]).length;
           return (
             <Card
               key={item.id}
@@ -435,17 +614,23 @@ export function DemoCatalogAdmin({
                         {item.price.toLocaleString("ru-RU")} ₽
                         {item.duration ? ` · ${item.duration}` : ""}
                         {item.category ? ` · ${item.category}` : ""}
+                        {photoCount > 1 ? ` · ${photoCount} фото` : ""}
                       </p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => startEdit(item)}
+                    <a
+                      href={`/${brand}/${item.id}`}
+                      className="inline-flex h-7 items-center border border-border bg-background px-2.5 text-[0.8rem] hover:bg-muted"
+                    >
+                      На сайте
+                    </a>
+                    <a
+                      href={`${catalogHref}&edit=${item.id}`}
+                      className="inline-flex h-7 items-center border border-border bg-background px-2.5 text-[0.8rem] hover:bg-muted"
                     >
                       Изменить
-                    </Button>
+                    </a>
                     <Button
                       size="sm"
                       variant="outline"

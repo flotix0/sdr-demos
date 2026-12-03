@@ -13,6 +13,15 @@ const BRANDS = new Set([
   "beauty",
   "barber",
   "mamin",
+  "galkina",
+  "venchik",
+  "tvoi",
+  "photo",
+  "sloy",
+  "buket",
+  "zefir",
+  "sjedobnye",
+  "shary",
 ]);
 
 const MAX_IMAGE_CHARS = 1_400_000;

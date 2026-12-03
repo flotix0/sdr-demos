@@ -5,12 +5,17 @@ import Link from "next/link";
 
 import { DemoImage } from "@/components/demo/demo-shell";
 import { useDemoCatalog } from "@/components/demo/use-demo-catalog";
+import { galkinaDecorBadge } from "@/lib/demo/galkina";
 import { cn } from "@/lib/utils";
 
 const ALL = "Все";
 
-export function MaminCatalog() {
-  const { visible: products } = useDemoCatalog("mamin");
+export function MaminCatalog({ brand = "mamin" }: { brand?: "mamin" | "galkina" }) {
+  const { visible: products } = useDemoCatalog(brand);
+  const isGalkina = brand === "galkina";
+  const base = isGalkina ? "/galkina" : "/mamin";
+  const asideNote =
+    "От 1700 до 2500 ₽ за кг. Самовывоз: Будённого 1М или Лучистая 2.";
   const categories = useMemo(() => {
     const unique = products
       .map((item) => item.category)
@@ -47,53 +52,80 @@ export function MaminCatalog() {
         })}
       </div>
 
-      <div className="grid gap-4 py-4 md:gap-8 md:py-8 lg:grid-cols-[minmax(280px,360px)_1fr] lg:py-10">
-        <aside className="hidden h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:block lg:px-6 lg:py-8">
-          <p className="text-[10px] tracking-[0.35em] uppercase text-[#f3e6c8]/60">
-            меню
-          </p>
-          <h2 className="font-heading mt-2 text-3xl text-[#f3e6c8]">Сейчас</h2>
-          <ul className="mt-6 space-y-4">
-            {visible.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={`/mamin/${item.id}`}
-                  className="relative flex items-end gap-2 text-sm hover:text-white"
-                >
-                  <span className="relative z-10 max-w-[68%] bg-[#2a1810] pr-1 font-heading text-lg leading-snug">
-                    {item.title}
-                  </span>
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute right-20 bottom-1.5 left-0 border-b border-dotted border-[#f3e6c8]/35"
-                  />
-                  <span className="relative z-10 ml-auto shrink-0 bg-[#2a1810] pl-1 tabular-nums">
-                    {item.price.toLocaleString("ru-RU")} ₽/кг
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8 text-[11px] leading-relaxed text-[#f3e6c8]/55">
-            От 1700 до 2500 ₽ за кг. Самовывоз: Будённого 1М или Лучистая 2.
-          </p>
-        </aside>
+      <div
+        className={cn(
+          "grid gap-4 py-4 md:gap-8 md:py-8 lg:py-10",
+          !isGalkina && "lg:grid-cols-[24rem_1fr]"
+        )}
+      >
+        {isGalkina ? null : (
+          <aside className="hidden h-fit bg-[#2a1810] px-5 py-6 text-[#f3e6c8] lg:sticky lg:top-6 lg:block lg:py-8">
+            <p className="text-[10px] tracking-[0.35em] uppercase text-[#f3e6c8]/60">
+              меню
+            </p>
+            <h2 className="font-heading mt-2 text-3xl text-[#f3e6c8]">Сейчас</h2>
+            <ul className="mt-6 space-y-4">
+              {visible.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`${base}/${item.id}`}
+                    className="flex items-end gap-1.5 text-sm hover:text-white"
+                  >
+                    <span className="font-heading text-lg leading-snug whitespace-nowrap">
+                      {item.title}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="mb-1.5 min-w-8 flex-1 border-b border-dotted border-[#f3e6c8]/35"
+                    />
+                    <span className="shrink-0 tabular-nums">
+                      {item.price.toLocaleString("ru-RU")} ₽/кг
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-[11px] leading-relaxed text-[#f3e6c8]/55">
+              {asideNote}
+            </p>
+          </aside>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((item) => (
             <Link
               key={item.id}
-              href={`/mamin/${item.id}`}
+              href={`${base}/${item.id}`}
               className="flex h-full flex-col border-2 border-foreground bg-card p-2"
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden">
                 <DemoImage src={item.image} alt={item.title} />
+                {brand === "galkina" && galkinaDecorBadge(item.category) ? (
+                  <span className="absolute bottom-2 left-2 border-2 border-foreground bg-background px-2 py-0.5 text-[10px] tracking-wide uppercase">
+                    {galkinaDecorBadge(item.category)}
+                  </span>
+                ) : item.badge ? (
+                  <span className="absolute bottom-2 left-2 border-2 border-foreground bg-background px-2 py-0.5 text-[10px] tracking-wide uppercase">
+                    {item.badge}
+                  </span>
+                ) : null}
               </div>
               <div className="flex min-h-16 flex-1 flex-col px-1 pt-2 pb-1">
                 <p className="font-heading text-lg leading-tight">{item.title}</p>
-                <p className="mt-1 line-clamp-2 text-xs text-foreground/60">
-                  {item.blurb}
+                <p
+                  className={cn(
+                    "mt-1 text-xl",
+                    isGalkina ? "font-price" : "font-heading tabular-nums"
+                  )}
+                >
+                  {item.price.toLocaleString("ru-RU")}{" "}
+                  {brand === "galkina" ? "₽" : "₽/кг"}
                 </p>
+                {!isGalkina && item.blurb ? (
+                  <p className="mt-1 line-clamp-2 text-xs text-foreground/60">
+                    {item.blurb}
+                  </p>
+                ) : null}
               </div>
             </Link>
           ))}

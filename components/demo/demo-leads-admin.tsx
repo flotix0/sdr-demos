@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { type DemoLead, type DemoLeadStatus } from "@/lib/demo/leads";
+import { leadSummaryFields } from "@/lib/demo/lead-summary";
 
 const STATUS_LABEL: Record<DemoLeadStatus, string> = {
   new: "Новая",
@@ -25,6 +26,9 @@ interface DemoLeadsAdminProps {
   title: string;
   emptyText: string;
   statusLabels?: Record<DemoLeadStatus, string>;
+  kicker?: string;
+  imageAlt?: string;
+  initialLeads?: DemoLead[];
 }
 
 export function DemoLeadsAdmin({
@@ -32,8 +36,12 @@ export function DemoLeadsAdmin({
   title,
   emptyText,
   statusLabels = STATUS_LABEL,
+  kicker = "Кабинет мастера",
+  imageAlt = "Картинка оформления",
+  initialLeads = [],
 }: DemoLeadsAdminProps) {
-  const [leads, setLeads] = useState<DemoLead[]>([]);
+  const [leads, setLeads] = useState<DemoLead[]>(initialLeads);
+  const [showTime, setShowTime] = useState(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch(`/api/leads?brand=${brand}`);
@@ -45,6 +53,7 @@ export function DemoLeadsAdmin({
   }, [brand]);
 
   useEffect(() => {
+    setShowTime(true);
     void refresh();
     const timer = window.setInterval(() => {
       void refresh();
@@ -67,7 +76,9 @@ export function DemoLeadsAdmin({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-foreground/55">Кабинет мастера</p>
+          {kicker ? (
+            <p className="text-sm text-foreground/55">{kicker}</p>
+          ) : null}
           <h1 className="font-heading text-3xl font-semibold">{title}</h1>
         </div>
         <div className="rounded-2xl border border-foreground/10 bg-background px-4 py-3 text-sm">
@@ -103,24 +114,31 @@ export function DemoLeadsAdmin({
                       <Phone className="size-3.5" />
                       {lead.phone}
                     </a>
-                    <p className="text-sm leading-relaxed text-foreground/75">
-                      {lead.summary}
-                    </p>
+                    <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+                      {leadSummaryFields(lead.summary).map((field, index) => (
+                        <div key={`${field.label}-${index}`} className="contents">
+                          <dt className="text-foreground/45">{field.label}</dt>
+                          <dd className="text-foreground/80">{field.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
                     {lead.image ? (
                       <img
                         src={lead.image}
-                        alt="Картинка оформления"
+                        alt={imageAlt}
                         className="mt-2 h-36 w-36 border border-foreground/15 object-cover"
                       />
                     ) : null}
-                    <p className="text-xs text-foreground/45">
-                      {new Date(lead.createdAt).toLocaleString("ru-RU", {
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
+                    {showTime ? (
+                      <p className="text-xs text-foreground/45">
+                        {new Date(lead.createdAt).toLocaleString("ru-RU", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 md:justify-end">

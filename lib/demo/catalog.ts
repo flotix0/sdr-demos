@@ -10,6 +10,8 @@ export type DemoCatalogItem = {
   category?: string;
   composition?: string;
   available?: boolean;
+  gallery?: string[];
+  chapters?: { label: string; image: string }[];
 };
 
 export const floristProducts: DemoCatalogItem[] = [
@@ -363,6 +365,189 @@ export const BARBER_SLOTS = [
 export const BEAUTY_MASTERS = ["Алина", "Катя", "Оля", "Любая свободна"];
 export const BARBER_MASTERS = ["Игорь", "Макс", "Кто свободен"];
 
+export const photoProducts: DemoCatalogItem[] = [
+  {
+    id: "wedding-veil",
+    title: "Анна и Павел",
+    price: 35000,
+    duration: "6 часов",
+    category: "Свадьба",
+    blurb: "Полный день: сборы, ЗАГС, прогулка, гости. Не обложка, а серия.",
+    detail:
+      "Шесть часов с парой. Сборы, роспись, прогулка, кадры с гостями. Превью 15 кадров за 2 дня, вся серия через 3-4 недели. Исходники не отдаю.",
+    image: "/demo/photo/couple-2.jpg",
+    gallery: [
+      "/demo/photo/couple-2.jpg",
+      "/demo/photo/hero.jpg",
+      "/demo/photo/couple-1.jpg",
+      "/demo/photo/walk.jpg",
+      "/demo/photo/couple-5.jpg",
+      "/demo/photo/wedding-4.jpg",
+      "/demo/photo/wedding-2.jpg",
+      "/demo/photo/couple-4.jpg",
+    ],
+    chapters: [
+      { label: "Утро, сборы", image: "/demo/photo/couple-2.jpg" },
+      { label: "ЗАГС", image: "/demo/photo/hero.jpg" },
+      { label: "После росписи", image: "/demo/photo/couple-1.jpg" },
+      { label: "Прогулка", image: "/demo/photo/walk.jpg" },
+      { label: "Вдвоём", image: "/demo/photo/couple-5.jpg" },
+      { label: "Гости", image: "/demo/photo/wedding-4.jpg" },
+      { label: "Вечер", image: "/demo/photo/wedding-2.jpg" },
+      { label: "Тихий кадр", image: "/demo/photo/couple-4.jpg" },
+    ],
+    badge: "Полный день",
+    available: true,
+  },
+  {
+    id: "love-hands",
+    title: "Love story в городе",
+    price: 8000,
+    duration: "1 час",
+    category: "Love story",
+    blurb: "Час на двоих. Улица, двор, набережная. Без студии.",
+    detail:
+      "Подберём район, где вам спокойно. Образы простые, без проката платьев. От 80 кадров, цвет всем, через 10-14 дней ссылка на галерею.",
+    image: "/demo/photo/couple-3.jpg",
+    gallery: [
+      "/demo/photo/couple-3.jpg",
+      "/demo/photo/couple-4.jpg",
+      "/demo/photo/walk.jpg",
+      "/demo/photo/wedding-4.jpg",
+    ],
+    available: true,
+  },
+  {
+    id: "family-park",
+    title: "Семья в парке",
+    price: 7000,
+    duration: "1 час",
+    category: "Семья",
+    blurb: "Дети в парке, без «смотрите в камеру».",
+    detail:
+      "Снимаю в движении. Если ребёнок устал, заканчиваем раньше, цена та же. От 70 кадров, цвет всем, ссылка через 10-14 дней.",
+    image: "/demo/photo/family-3.jpg",
+    gallery: [
+      "/demo/photo/family-3.jpg",
+      "/demo/photo/family-2.jpg",
+      "/demo/photo/family-4.jpg",
+      "/demo/photo/family-1.jpg",
+    ],
+    available: true,
+  },
+  {
+    id: "portrait",
+    title: "Портрет",
+    price: 6000,
+    duration: "1 час",
+    category: "Портрет",
+    blurb: "Для себя, резюме или соцсетей. Студия или улица.",
+    detail:
+      "Короткий слот, много кадров лица. Помогу с позой. От 60 кадров, цвет спокойный, без жёсткой ретуши кожи. Ссылка через 10-14 дней.",
+    image: "/demo/photo/portrait-1.jpg",
+    gallery: [
+      "/demo/photo/portrait-1.jpg",
+      "/demo/photo/couple-4.jpg",
+    ],
+    available: true,
+  },
+];
+
+export const PHOTO_FORMATS = ["Свадьба", "Love story", "Семья", "Портрет"];
+
+export const PHOTO_HOURS = ["1 час", "2 часа", "6 часов", "10 часов"];
+
+export const PHOTO_PLACES = ["Екатеринбург", "Область", "Другой город"];
+
+export const PHOTO_EXTRAS = [
+  "Без доплат",
+  "Второй фотограф",
+  "Лишний час",
+  "Фотокнига",
+];
+
+export type PhotoPackage = {
+  id: string;
+  title: string;
+  format: string;
+  hours: string;
+  price: number;
+  extraHour: number;
+  photosFrom: number;
+  retouch: string;
+  preview: string;
+  ready: string;
+  delivery: string;
+  bonus?: string;
+  excludes: string[];
+};
+
+export const PHOTO_PACKAGES: PhotoPackage[] = [
+  {
+    id: "pkg-love",
+    title: "Love story",
+    format: "Love story",
+    hours: "1 час",
+    price: 8000,
+    extraHour: 6000,
+    photosFrom: 80,
+    retouch: "Цвет всем кадрам, ретушь крупных портретов",
+    preview: "Нет, сразу вся серия",
+    ready: "10-14 дней",
+    delivery: "Ссылка на галерею, лежит год",
+    excludes: ["Исходники", "Студия", "Прокат одежды"],
+  },
+  {
+    id: "pkg-family",
+    title: "Семья",
+    format: "Семья",
+    hours: "1 час",
+    price: 7000,
+    extraHour: 5000,
+    photosFrom: 70,
+    retouch: "Цвет всем кадрам",
+    preview: "Нет, сразу вся серия",
+    ready: "10-14 дней",
+    delivery: "Ссылка на галерею, лежит год",
+    excludes: ["Исходники", "Аренда студии"],
+  },
+  {
+    id: "pkg-wedding-6",
+    title: "Свадебный день",
+    format: "Свадьба",
+    hours: "6 часов",
+    price: 35000,
+    extraHour: 6000,
+    photosFrom: 300,
+    retouch: "Цвет всем, ретушь 20 портретов",
+    preview: "15 кадров за 2 дня",
+    ready: "3-4 недели",
+    delivery: "Ссылка на галерею, лежит год",
+    bonus: "Помощь с маршрутом и ЗАГСом",
+    excludes: [
+      "Исходники",
+      "Второй фотограф",
+      "Фотокнига",
+      "Выезд за область",
+    ],
+  },
+  {
+    id: "pkg-wedding-10",
+    title: "Полный день",
+    format: "Свадьба",
+    hours: "10 часов",
+    price: 48000,
+    extraHour: 5000,
+    photosFrom: 500,
+    retouch: "Цвет всем, ретушь 40 портретов",
+    preview: "15 кадров за 2 дня",
+    ready: "3-4 недели",
+    delivery: "Ссылка на галерею, лежит год",
+    bonus: "Love story до свадьбы со скидкой 50%",
+    excludes: ["Исходники", "Второй фотограф", "Фотокнига"],
+  },
+];
+
 export function findFloristProduct(id: string) {
   return floristProducts.find((item) => item.id === id);
 }
@@ -547,12 +732,24 @@ export const maminProducts: DemoCatalogItem[] = [
   },
 ];
 
+export { galkinaProducts } from "./galkina-flowwow";
+export { venchikProducts } from "./venchik";
+export { tvoiProducts } from "./tvoi";
+
 export function findBakeryProduct(id: string) {
   return bakeryProducts.find((item) => item.id === id);
 }
 
 export function findMaminProduct(id: string) {
   return maminProducts.find((item) => item.id === id);
+}
+
+export function findGalkinaProduct(id: string) {
+  return galkinaProducts.find((item) => item.id === id);
+}
+
+export function findPhotoProduct(id: string) {
+  return photoProducts.find((item) => item.id === id);
 }
 
 export function formatOfferPrice(price: number) {

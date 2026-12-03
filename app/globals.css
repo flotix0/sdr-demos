@@ -156,6 +156,13 @@
   }
 }
 
+/* Цифры цены: гротеск сайта, без старых форм, где «8» выше соседних */
+@utility font-price {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -269,6 +276,47 @@
   background: #f4ece6;
 }
 
+.theme-photo {
+  --background: #f4f1eb;
+  --foreground: #161412;
+  --card: #fffcf8;
+  --muted: #ebe6de;
+  --accent: #1c1917;
+  --accent-foreground: #f7f3ec;
+  --border: rgb(22 20 18 / 12%);
+  --input: rgb(22 20 18 / 14%);
+  --font-heading: var(--font-florist-face), ui-serif, Georgia, serif;
+  background: #f4f1eb;
+}
+
+.theme-sloy {
+  --background: #141311;
+  --foreground: #f3efe8;
+  --card: #1c1b18;
+  --muted: #24231f;
+  --accent: #e0702a;
+  --accent-foreground: #1a120c;
+  --border: rgb(243 239 232 / 12%);
+  --input: rgb(243 239 232 / 16%);
+  --font-heading: var(--font-service-face), ui-sans-serif, system-ui, sans-serif;
+  background:
+    radial-gradient(720px 380px at 100% 0%, #3a2214 0%, transparent 48%),
+    #141311;
+}
+
+.theme-venchik {
+  --background: #f6efe9;
+  --foreground: #2c1f24;
+  --card: #fffaf7;
+  --muted: #efe4dc;
+  --accent: #9a4d5c;
+  --accent-foreground: #fff8f6;
+  --border: rgb(44 31 36 / 12%);
+  --input: rgb(44 31 36 / 14%);
+  --font-heading: var(--font-florist-face), ui-serif, Georgia, serif;
+  background: #f6efe9;
+}
+
 .theme-bakery .font-heading,
 .theme-hub .font-heading {
   font-family: var(--font-bakery-face), ui-serif, Georgia, serif;
@@ -278,12 +326,18 @@
   font-family: var(--font-florist-face), ui-serif, Georgia, serif;
 }
 
-.theme-service .font-heading {
+.theme-service .font-heading,
+.theme-sloy .font-heading {
   font-family: var(--font-service-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 .theme-beauty .font-heading {
   font-family: var(--font-beauty-face), ui-serif, Georgia, serif;
+}
+
+.theme-photo .font-heading,
+.theme-venchik .font-heading {
+  font-family: var(--font-florist-face), ui-serif, Georgia, serif;
 }
 
 .theme-barber .font-heading {
@@ -298,7 +352,10 @@
 
 .theme-service input,
 .theme-service textarea,
-.theme-service button[data-slot] {
+.theme-service button[data-slot],
+.theme-sloy input,
+.theme-sloy textarea,
+.theme-sloy button[data-slot] {
   color: var(--foreground);
 }
 
@@ -357,4 +414,9 @@
     -webkit-object-fit: cover;
     object-fit: cover;
   }
+}
+
+/* Служебный бейдж Next.js не должен светиться на демо для клиента */
+nextjs-portal {
+  display: none !important;
 }

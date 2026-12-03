@@ -1,11 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  GALKINA_BENTO_WEIGHT,
+  GALKINA_CAKE_DECOR,
+  GALKINA_FILLINGS,
+  GALKINA_OWN_CAKE,
+  GALKINA_PICKUP,
+  GALKINA_WEIGHTS,
+  galkinaDecorOptions,
+  galkinaInitialDecor,
+  galkinaNeedsSketch,
+  galkinaQuote,
+} from "@/lib/demo/galkina";
 import {
   MAMIN_FILLINGS,
   MAMIN_OWN_CAKE,
@@ -13,6 +25,30 @@ import {
   MAMIN_WEIGHTS,
 } from "@/lib/demo/mamin";
 import { cn } from "@/lib/utils";
+
+function formatRuMobile(raw: string) {
+  const digits = raw.replace(/\D/g, "");
+  let rest = digits;
+  if (rest.startsWith("8") || rest.startsWith("7")) {
+    rest = rest.slice(1);
+  }
+  rest = rest.slice(0, 10);
+  if (!rest) {
+    return "";
+  }
+
+  let out = `+7 ${rest.slice(0, 3)}`;
+  if (rest.length > 3) {
+    out += ` ${rest.slice(3, 6)}`;
+  }
+  if (rest.length > 6) {
+    out += ` ${rest.slice(6, 8)}`;
+  }
+  if (rest.length > 8) {
+    out += `-${rest.slice(8, 10)}`;
+  }
+  return out;
+}
 
 function ChipRow({
   value,
@@ -72,23 +108,40 @@ async function compressReference(file: File) {
 export function MaminOrderForm({
   productTitle,
   cakeOptions = [],
+  catalogPrices = {},
+  listedPrice,
   compact = false,
+  brand = "mamin",
 }: {
   productTitle?: string;
   cakeOptions?: string[];
+  catalogPrices?: Record<string, number>;
+  listedPrice?: number;
   compact?: boolean;
+  brand?: "mamin" | "galkina";
 }) {
+  const isGalkina = brand === "galkina";
+  const fillings = isGalkina ? GALKINA_FILLINGS : MAMIN_FILLINGS;
+  const pickupOptions = isGalkina ? GALKINA_PICKUP : MAMIN_PICKUP;
+  const ownCake = isGalkina ? GALKINA_OWN_CAKE : MAMIN_OWN_CAKE;
+  const fieldId = isGalkina ? "galkina" : "mamin";
   const showCakePicker = !productTitle && cakeOptions.length > 0;
   const [cake, setCake] = useState(productTitle ?? cakeOptions[0] ?? "Торт на заказ");
+  const isBentoProduct = cake.toLowerCase().includes("бенто");
+  const weights = isGalkina ? GALKINA_WEIGHTS : MAMIN_WEIGHTS;
   const [customCake, setCustomCake] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
-  const [weight, setWeight] = useState(MAMIN_WEIGHTS[1]);
-  const [filling, setFilling] = useState(MAMIN_FILLINGS[0]);
+  const [weight, setWeight] = useState(
+    isGalkina && cake.toLowerCase().includes("бенто")
+      ? GALKINA_BENTO_WEIGHT
+      : weights[0]
+  );
+  const [filling, setFilling] = useState(fillings[0]);
   const [customFilling, setCustomFilling] = useState("");
   const [inscription, setInscription] = useState("");
-  const [pickup, setPickup] = useState(MAMIN_PICKUP[0]);
+  const [pickup, setPickup] = useState(pickupOptions[0]);
   const [street, setStreet] = useState("");
   const [house, setHouse] = useState("");
   const [entrance, setEntrance] = useState("");
@@ -96,10 +149,44 @@ export function MaminOrderForm({
   const [apartment, setApartment] = useState("");
   const [reference, setReference] = useState("");
   const [pending, setPending] = useState(false);
+  const isBentoOrder = weight === GALKINA_BENTO_WEIGHT || isBentoProduct;
+  const lockedTitle = showCakePicker ? cake : productTitle;
+  const decorOptions = isGalkina
+    ? galkinaDecorOptions(lockedTitle, isBentoOrder)
+    : [];
+  const [decor, setDecor] = useState(() =>
+    isGalkina ? galkinaInitialDecor(productTitle) : GALKINA_CAKE_DECOR[0]
+  );
+  const skuPrice = listedPrice ?? catalogPrices[cake];
+  const quote = isGalkina
+    ? galkinaQuote(weight, decor, isBentoOrder, skuPrice)
+    : null;
+  const needsSketch = isGalkina && galkinaNeedsSketch(decor);
 
   const needsAddress = pickup === "Доставка";
   const needsCustomFilling = filling === "Напишу свой вкус";
-  const needsCustomCake = showCakePicker && cake === MAMIN_OWN_CAKE;
+  const needsCustomCake = showCakePicker && cake === ownCake;
+
+  useEffect(() => {
+    if (!isGalkina) {
+      return;
+    }
+    setDecor((current) =>
+      decorOptions.includes(current) ? current : decorOptions[0]
+    );
+  }, [isGalkina, isBentoOrder, lockedTitle]);
+
+  useEffect(() => {
+    if (!isGalkina) {
+      return;
+    }
+    if (isBentoProduct && weight !== GALKINA_BENTO_WEIGHT) {
+      setWeight(GALKINA_BENTO_WEIGHT);
+    }
+    if (!isBentoProduct && weight === GALKINA_BENTO_WEIGHT) {
+      setWeight(GALKINA_WEIGHTS[0]);
+    }
+  }, [isGalkina, isBentoProduct, weight]);
 
   async function onPickReference(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -126,6 +213,11 @@ export function MaminOrderForm({
 
     if (!name.trim() || !phone.trim()) {
       toast.error("Имя и телефон обязательны");
+      return;
+    }
+
+    if (needsSketch && !reference) {
+      toast.error("Приложите эскиз, без него оформление не посчитаю");
       return;
     }
 
@@ -157,10 +249,12 @@ export function MaminOrderForm({
       `вес ${weight}`,
       `начинка ${fillingText}`,
       inscription.trim() ? `надпись: ${inscription.trim()}` : "без надписи",
+      isGalkina && `декор ${decor}`,
+      quote && quote.summary,
       reference ? "есть картинка оформления" : "без картинки",
       pickup,
       address.trim() && `адрес: ${address.trim()}`,
-      "бронь даты 1000 ₽",
+      isGalkina ? "первый заказ минус 5%" : "бронь даты 1000 ₽",
     ]
       .filter(Boolean)
       .join(". ");
@@ -172,7 +266,7 @@ export function MaminOrderForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          brand: "mamin",
+          brand,
           name: name.trim(),
           phone: phone.trim(),
           summary,
@@ -205,16 +299,46 @@ export function MaminOrderForm({
   }
 
   return (
-    <form className={compact ? "space-y-2.5" : "space-y-4"} onSubmit={submit}>
+    <form
+      className={cn(
+        compact ? "space-y-2.5" : "space-y-4",
+        isGalkina &&
+          "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-5 lg:gap-y-3 lg:space-y-0"
+      )}
+      onSubmit={submit}
+    >
       {showCakePicker ? (
-        <div className="space-y-2">
-          <Label>Какой торт</Label>
-          <ChipRow
-            value={cake}
-            options={[...cakeOptions, MAMIN_OWN_CAKE]}
-            onChange={setCake}
-            compact={compact}
-          />
+        <div className={cn("space-y-2", isGalkina && "lg:col-span-2")}>
+          <Label htmlFor={`${fieldId}-cake`}>Какой торт</Label>
+          {isGalkina ? (
+            <select
+              id={`${fieldId}-cake`}
+              value={cake}
+              onChange={(event) => {
+                const next = event.target.value;
+                setCake(next);
+                if (next.toLowerCase().includes("бенто")) {
+                  setWeight(GALKINA_BENTO_WEIGHT);
+                } else if (weight === GALKINA_BENTO_WEIGHT) {
+                  setWeight(GALKINA_WEIGHTS[0]);
+                }
+              }}
+              className="h-10 w-full border-2 border-foreground bg-background px-3 text-sm outline-none"
+            >
+              {[...cakeOptions, ownCake].map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <ChipRow
+              value={cake}
+              options={[...cakeOptions, ownCake]}
+              onChange={setCake}
+              compact={compact}
+            />
+          )}
           {needsCustomCake ? (
             <Input
               value={customCake}
@@ -224,20 +348,25 @@ export function MaminOrderForm({
           ) : null}
         </div>
       ) : null}
-      <div className={compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-2"}>
+      <div
+        className={cn(
+          compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-2",
+          isGalkina && "lg:contents"
+        )}
+      >
         <div className="space-y-1">
-          <Label htmlFor="mamin-date">Дата торжества</Label>
+          <Label htmlFor={`${fieldId}-date`}>Дата торжества</Label>
           <Input
-            id="mamin-date"
+            id={`${fieldId}-date`}
             type="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="mamin-inscription">Надпись на торте</Label>
+          <Label htmlFor={`${fieldId}-inscription`}>Надпись на торте</Label>
           <Input
-            id="mamin-inscription"
+            id={`${fieldId}-inscription`}
             value={inscription}
             onChange={(event) => setInscription(event.target.value)}
             placeholder="Если не нужна, оставьте пустым"
@@ -246,19 +375,45 @@ export function MaminOrderForm({
       </div>
       <div className="space-y-1.5">
         <Label>Вес</Label>
-        <ChipRow
-          value={weight}
-          options={MAMIN_WEIGHTS}
-          onChange={setWeight}
-          compact={compact}
-        />
-        <p className="text-xs text-foreground/50">150-200 г на человека.</p>
+        {isGalkina && isBentoProduct ? null : (
+          <ChipRow
+            value={weight}
+            options={weights}
+            onChange={setWeight}
+            compact={compact}
+          />
+        )}
+        <p className="text-xs text-foreground/50">
+          {isGalkina && isBentoProduct
+            ? "Бенто на 1-2 человека."
+            : isGalkina
+              ? "Торт считаем 150-200 г на гостя."
+              : "150-200 г на человека."}
+        </p>
       </div>
+      {isGalkina ? (
+        <div className={cn("space-y-1.5", "lg:col-span-2")}>
+          <Label>{isBentoOrder ? "Оформление бенто" : "Оформление торта"}</Label>
+          <ChipRow
+            value={decor}
+            options={decorOptions}
+            onChange={setDecor}
+            compact={compact}
+          />
+          {quote ? (
+            <div className="border-2 border-foreground px-3 py-2 text-sm leading-snug">
+              {quote.lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <div className="space-y-1.5">
         <Label>Начинка</Label>
         <ChipRow
           value={filling}
-          options={MAMIN_FILLINGS}
+          options={fillings}
           onChange={setFilling}
           compact={compact}
         />
@@ -271,9 +426,9 @@ export function MaminOrderForm({
         ) : null}
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="mamin-ref">Картинка оформления</Label>
+        <Label htmlFor={`${fieldId}-ref`}>Картинка оформления</Label>
         <input
-          id="mamin-ref"
+          id={`${fieldId}-ref`}
           type="file"
           accept="image/*"
           className="sr-only"
@@ -299,13 +454,22 @@ export function MaminOrderForm({
           </div>
         ) : (
           <label
-            htmlFor="mamin-ref"
+            htmlFor={`${fieldId}-ref`}
             className={cn(
-              "block cursor-pointer border-2 border-dashed border-foreground text-center text-sm text-foreground/70 hover:bg-foreground/5",
+              "block cursor-pointer border-2 border-dashed text-center text-sm hover:bg-foreground/5",
+              needsSketch
+                ? "border-accent bg-accent/10 text-foreground"
+                : "border-foreground text-foreground/70",
               compact ? "px-3 py-2.5" : "px-4 py-6"
             )}
           >
-            Приложить фото или эскиз
+            {needsSketch
+              ? "Эскиз обязателен, без него оформление не посчитаю"
+              : isGalkina
+                ? decor === "Как на фото"
+                  ? "Можно без картинки, оформление как на фото"
+                  : "Можно без картинки, если торт белый"
+                : "Приложить фото или эскиз"}
           </label>
         )}
       </div>
@@ -313,53 +477,58 @@ export function MaminOrderForm({
         <Label>Как получить</Label>
         <ChipRow
           value={pickup}
-          options={MAMIN_PICKUP}
+          options={pickupOptions}
           onChange={setPickup}
           compact={compact}
         />
       </div>
       {needsAddress ? (
-        <div className={compact ? "grid gap-2 sm:grid-cols-6" : "grid gap-3 sm:grid-cols-6"}>
+        <div
+          className={cn(
+            compact ? "grid gap-2 sm:grid-cols-6" : "grid gap-3 sm:grid-cols-6",
+            isGalkina && "lg:col-span-2"
+          )}
+        >
           <div className="space-y-1 sm:col-span-4">
-            <Label htmlFor="mamin-street">Улица</Label>
+            <Label htmlFor={`${fieldId}-street`}>Улица</Label>
             <Input
-              id="mamin-street"
+              id={`${fieldId}-street`}
               value={street}
               onChange={(event) => setStreet(event.target.value)}
               placeholder="Белинского"
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="mamin-house">Дом</Label>
+            <Label htmlFor={`${fieldId}-house`}>Дом</Label>
             <Input
-              id="mamin-house"
+              id={`${fieldId}-house`}
               value={house}
               onChange={(event) => setHouse(event.target.value)}
               placeholder="12"
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="mamin-entrance">Подъезд</Label>
+            <Label htmlFor={`${fieldId}-entrance`}>Подъезд</Label>
             <Input
-              id="mamin-entrance"
+              id={`${fieldId}-entrance`}
               value={entrance}
               onChange={(event) => setEntrance(event.target.value)}
               placeholder="2"
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="mamin-floor">Этаж</Label>
+            <Label htmlFor={`${fieldId}-floor`}>Этаж</Label>
             <Input
-              id="mamin-floor"
+              id={`${fieldId}-floor`}
               value={floor}
               onChange={(event) => setFloor(event.target.value)}
               placeholder="5"
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="mamin-apartment">Квартира</Label>
+            <Label htmlFor={`${fieldId}-apartment`}>Квартира</Label>
             <Input
-              id="mamin-apartment"
+              id={`${fieldId}-apartment`}
               value={apartment}
               onChange={(event) => setApartment(event.target.value)}
               placeholder="18"
@@ -367,23 +536,31 @@ export function MaminOrderForm({
           </div>
         </div>
       ) : null}
-      <div className={compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-4"}>
+      <div
+        className={cn(
+          compact ? "grid gap-2.5 sm:grid-cols-2" : "space-y-4",
+          isGalkina && "lg:contents"
+        )}
+      >
         <div className="space-y-1">
-          <Label htmlFor="mamin-name">Имя</Label>
+          <Label htmlFor={`${fieldId}-name`}>Имя</Label>
           <Input
-            id="mamin-name"
+            id={`${fieldId}-name`}
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Как к вам обращаться"
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="mamin-phone">Телефон</Label>
+          <Label htmlFor={`${fieldId}-phone`}>Телефон</Label>
           <Input
-            id="mamin-phone"
+            id={`${fieldId}-phone`}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            placeholder="+7 900 000-00-00"
+            onChange={(event) => setPhone(formatRuMobile(event.target.value))}
+            placeholder="+7 000 000 00-00"
           />
         </div>
       </div>
@@ -393,13 +570,21 @@ export function MaminOrderForm({
         size="lg"
         className={cn(
           "w-full rounded-none border-2 border-foreground bg-accent text-accent-foreground hover:bg-foreground hover:text-background",
-          compact ? "h-10 text-sm" : "h-12 text-base"
+          compact ? "h-10 text-sm" : "h-12 text-base",
+          isGalkina && "lg:col-span-2"
         )}
       >
         {pending ? "Отправляем…" : "Оставить заявку"}
       </Button>
-      <p className="text-xs leading-relaxed text-foreground/50">
-        За 3-5 дней до даты берём 1000 ₽ как бронь.
+      <p
+        className={cn(
+          "text-xs leading-relaxed text-foreground/50",
+          isGalkina && "lg:col-span-2"
+        )}
+      >
+        {isGalkina
+          ? "Первый заказ минус 5%. Перезвоним, чтобы подтвердить."
+          : "За 3-5 дней до даты берём 1000 ₽ как бронь."}
       </p>
     </form>
   );

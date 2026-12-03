@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import { MaminFrame } from "@/components/demo/mamin-frame";
 import { DemoImage } from "@/components/demo/demo-shell";
@@ -10,6 +11,7 @@ export default async function MaminProductPage({
   params,
 }: PageProps<"/mamin/[id]">) {
   const { id } = await params;
+  await connection();
   const item = findCatalogItem("mamin", id);
 
   if (!item) {

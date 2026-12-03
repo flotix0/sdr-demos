@@ -5,7 +5,12 @@ export type DemoBrand =
   | "service"
   | "beauty"
   | "barber"
-  | "mamin";
+  | "mamin"
+  | "galkina"
+  | "venchik"
+  | "tvoi"
+  | "photo"
+  | "sloy";
 
 export type BrandMeta = {
   title: string;
@@ -103,5 +108,66 @@ export const BRANDS: Record<DemoBrand, BrandMeta> = {
     hours: "Самовывоз 9:00-17:00. Доставка до 21:00. Заказ за 3-5 дней",
     waGreeting: "",
     theme: "theme-bakery",
+  },
+  galkina: {
+    title: "Кондитерская",
+    short: "Кондитерская",
+    home: "/galkina",
+    admin: "/galkina/admin",
+    mark: "К",
+    city: "Екатеринбург",
+    address: "Екатеринбург. Самовывоз после брони, адрес в ответе",
+    hours:
+      "Бенто 2000 ₽ с надписью, рисунок плюс 300 ₽, ягоды плюс 1000 ₽. Торт 2500 ₽/кг, ягоды плюс 500 ₽, сложный декор по эскизу",
+    waGreeting: "Здравствуйте! Хочу заказать десерт.",
+    theme: "theme-bakery",
+  },
+  venchik: {
+    title: "Венчик",
+    short: "Венчик",
+    home: "/venchik",
+    admin: "/venchik/admin",
+    mark: "Вч",
+    city: "Екатеринбург",
+    address: "Екатеринбург. Самовывоз после брони, адрес в ответе",
+    hours: "Заказ за 3-5 дней. Без витрины с улицы",
+    waGreeting: "Здравствуйте! Хочу заказать торт в «Венчик».",
+    theme: "theme-venchik",
+  },
+  tvoi: {
+    title: "Твой десерт",
+    short: "Твой десерт",
+    home: "/tvoi",
+    admin: "/tvoi/admin",
+    mark: "ТД",
+    city: "Екатеринбург",
+    address: "Екатеринбург, Уктус, ул. Рощинская",
+    hours: "Бенто за 4 часа без доплаты. Самовывоз или такси",
+    waGreeting: "Здравствуйте! Хочу заказать в «Твой десерт».",
+    theme: "theme-venchik",
+  },
+  photo: {
+    title: "Кадр",
+    short: "Кадр",
+    home: "/photo",
+    admin: "/photo/admin",
+    mark: "Кд",
+    city: "Екатеринбург",
+    address: "Екатеринбург и область. Съёмка на локации",
+    hours: "Ответ в течение суток. Бронь после предоплаты 30%",
+    waGreeting: "Здравствуйте! Хочу спросить, свободна ли дата съёмки.",
+    theme: "theme-photo",
+  },
+  sloy: {
+    title: "Слой",
+    short: "Слой",
+    home: "/sloy",
+    admin: "/sloy/admin",
+    mark: "Сл",
+    city: "Екатеринбург",
+    address: "Екатеринбург, Химмаш. Цех, без витрины с улицы",
+    hours: "Пн-Сб, 9:00-18:00. Срок 2-5 дней",
+    waGreeting: "Здравствуйте! Хочу узнать по пескострую и порошку.",
+    theme: "theme-sloy",
   },
 };

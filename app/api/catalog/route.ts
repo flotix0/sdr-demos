@@ -7,6 +7,7 @@ import {
   listCatalog,
   listCategories,
   patchCatalogItem,
+  removeCategory,
   type CatalogItemPatch,
 } from "@/lib/demo/catalog-store";
 
@@ -17,6 +18,10 @@ const BRANDS = new Set([
   "beauty",
   "barber",
   "mamin",
+  "galkina",
+  "venchik",
+  "tvoi",
+  "photo",
 ]);
 
 const MAX_IMAGE_CHARS = 1_400_000;
@@ -33,8 +38,30 @@ function parseCatalogImage(value: unknown) {
   if (image.startsWith("/demo/") && !image.includes("..")) {
     return image;
   }
+  if (/^https:\/\/[^\s]+$/i.test(image) && !image.includes("..")) {
+    return image;
+  }
 
   return undefined;
+}
+
+function parseCatalogImages(value: unknown) {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+
+  const out: string[] = [];
+  for (const entry of value) {
+    const image = parseCatalogImage(entry);
+    if (!image || out.includes(image)) {
+      continue;
+    }
+    out.push(image);
+    if (out.length >= 8) {
+      break;
+    }
+  }
+  return out;
 }
 
 export async function GET(request: Request) {
@@ -59,7 +86,9 @@ export async function POST(request: Request) {
     duration?: string;
     category?: string;
     image?: string;
+    gallery?: string[];
     addCategory?: string;
+    removeCategory?: string;
   };
 
   if (!body.brand || !BRANDS.has(body.brand)) {
@@ -83,7 +112,20 @@ export async function POST(request: Request) {
     });
   }
 
-  if (!body.title?.trim() || !body.blurb?.trim()) {
+  if (typeof body.removeCategory === "string") {
+    const result = removeCategory(body.brand, body.removeCategory);
+    if (result.error === "empty") {
+      return NextResponse.json({ error: "empty category" }, { status: 400 });
+    }
+    return NextResponse.json({
+      category: result.category,
+      affected: result.affected,
+      categories: listCategories(body.brand),
+      items: listCatalog(body.brand),
+    });
+  }
+
+  if (!body.title?.trim()) {
     return NextResponse.json({ error: "invalid item" }, { status: 400 });
   }
 
@@ -95,11 +137,12 @@ export async function POST(request: Request) {
   const item = createCatalogItem(body.brand, {
     title: body.title.trim(),
     price,
-    blurb: body.blurb.trim(),
+    blurb: body.blurb?.trim() ?? "",
     detail: body.detail?.trim(),
     duration: body.duration?.trim(),
     category: body.category?.trim(),
     image: parseCatalogImage(body.image),
+    gallery: parseCatalogImages(body.gallery),
   });
 
   return NextResponse.json({ item });
@@ -117,6 +160,7 @@ export async function PATCH(request: Request) {
     duration?: string;
     category?: string;
     image?: string;
+    gallery?: string[];
   };
 
   if (!body.brand || !BRANDS.has(body.brand) || !body.id) {
@@ -158,6 +202,9 @@ export async function PATCH(request: Request) {
   const image = parseCatalogImage(body.image);
   if (image) {
     patch.image = image;
+  }
+  if (Array.isArray(body.gallery)) {
+    patch.gallery = parseCatalogImages(body.gallery) ?? [];
   }
 
   if (Object.keys(patch).length === 0) {

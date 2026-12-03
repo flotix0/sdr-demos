@@ -29,8 +29,8 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
-# misc
-*.pem
+# local demo catalog snapshots (photos as data URLs)
+.data/
 *.key
 *.crt
 tmp-screens/
